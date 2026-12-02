@@ -1,0 +1,82 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "StartOfYourTurn",
+            actions: [
+                {
+                    kind: "SetMemory",
+                    value: 3,
+                    condition: {
+                        kind: "memoryAtMost",
+                        value: 2,
+                        controller: "mine",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenAttacking",
+                    sourceFilter: {
+                        controllerDefault: "mine",
+                        kind: ["Digimon"],
+                        nameOrTrait: [
+                            {
+                                tokens: ["Gargomon", "Rapidmon"],
+                                match: "name",
+                            },
+                        ],
+                    },
+                    cost: {
+                        kind: "suspend",
+                        target: {
+                            filter: {
+                                isSelfRef: true,
+                            },
+                            count: 1,
+                            isSelf: true,
+                        },
+                        raw: "by suspending this Tamer",
+                    },
+                    optional: true,
+                    actions: [
+                        {
+                            kind: "Suspend",
+                            target: {
+                                filter: {
+                                    controller: "opponent",
+                                    kind: ["Digimon"],
+                                },
+                                count: 1,
+                            },
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "Security",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    payCost: false,
+                },
+            ],
+            isSecurity: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("EX2-061", compiled);

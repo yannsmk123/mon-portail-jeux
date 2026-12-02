@@ -1,0 +1,83 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "Main",
+            actions: [
+                {
+                    kind: "Delete",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                            dp: {
+                                op: "lte",
+                                value: 4000,
+                            },
+                        },
+                        count: 1,
+                    },
+                    cost: {
+                        kind: "trash",
+                        target: {
+                            filter: {
+                                controller: "mine",
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["Flame", "TS"],
+                                        match: "trait",
+                                    },
+                                ],
+                                zone: "hand",
+                            },
+                            count: 1,
+                        },
+                        raw: "By trashing 1 [Flame] or [TS] trait card from your hand",
+                    },
+                    allowCostWithoutTarget: true,
+                },
+                {
+                    kind: "Draw",
+                    controller: "mine",
+                    amount: 2,
+                    condition: {
+                        kind: "ifThisEffectDidNotDelete",
+                        raw: "if this effect didn't delete",
+                    },
+                },
+            ],
+            frequency: "OncePerTurn",
+        },
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "Delete",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                            dp: {
+                                op: "lte",
+                                value: 4000,
+                            },
+                        },
+                        count: 1,
+                    },
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 3,
+            traits: ["Flame", "TS"],
+            cost: 2,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("BT25-014", compiled);

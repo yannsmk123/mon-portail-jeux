@@ -1,0 +1,67 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Ryutaro Williams"],
+                                    match: "nameExact",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    from: ["hand"],
+                    payCost: false,
+                    condition: {
+                        kind: "permanentCount",
+                        op: "lte",
+                        value: 1,
+                        filter: {
+                            controllerDefault: "mine",
+                            kind: ["Tamer"],
+                        },
+                        raw: "you have 1 or fewer Tamers",
+                    },
+                    optional: true,
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    amount: 1000,
+                    duration: "permanent",
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 3,
+            traits: ["Reptile"],
+            cost: 2,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("EX11-009", compiled);

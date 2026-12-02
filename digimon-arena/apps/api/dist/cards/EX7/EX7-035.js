@@ -1,0 +1,111 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "Suspend",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                },
+                {
+                    kind: "Restrict",
+                    target: {
+                        filter: {
+                            controllerDefault: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                        sameTarget: true,
+                    },
+                    restriction: "unsuspend",
+                    duration: "untilOpponentTurnEnd",
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "Suspend",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                },
+                {
+                    kind: "Restrict",
+                    target: {
+                        filter: {
+                            controllerDefault: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                        sameTarget: true,
+                    },
+                    restriction: "unsuspend",
+                    duration: "untilOpponentTurnEnd",
+                },
+            ],
+        },
+        {
+            trigger: "Rule",
+            actions: [
+                {
+                    kind: "GrantStatic",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    grant: "trait",
+                    tokens: ["Dinosaur"],
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenDeletesInBattle",
+                    sourceFilter: {
+                        isSelfRef: true,
+                    },
+                    actions: [
+                        {
+                            kind: "SecurityManipulation",
+                            op: "trashTop",
+                            controller: "opponent",
+                            amount: 1,
+                        },
+                    ],
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 4,
+            traits: ["NSp"],
+            cost: 3,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("EX7-035", compiled);

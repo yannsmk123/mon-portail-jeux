@@ -1,0 +1,96 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "Main",
+            actions: [
+                {
+                    effectTextPart: "[Main] You may play 1 Digimon with the [Composite] trait card from your trash with the play cost reduced by 4.",
+                    kind: "PlayFromZone",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Composite"],
+                                    match: "trait",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    from: ["trash"],
+                    costReduction: 4,
+                    optional: true,
+                },
+                {
+                    kind: "PlaceInBattleAreaSelf",
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "Replacement",
+                    event: "wouldLeavePlay",
+                    mode: "instead",
+                    sourceFilter: {
+                        controller: "mine",
+                        kind: ["Digimon"],
+                        nameOrTrait: [
+                            {
+                                tokens: ["Millenniummon"],
+                                match: "name",
+                            },
+                        ],
+                    },
+                    actions: [
+                        {
+                            kind: "PlayFromZone",
+                            target: {
+                                filter: {
+                                    controller: "mine",
+                                    kind: ["Digimon"],
+                                    nameOrTrait: [
+                                        {
+                                            tokens: ["Wicked God"],
+                                            match: "trait",
+                                        },
+                                    ],
+                                    playCost: {
+                                        op: "eq",
+                                        relativeToLeavingDigimon: 1,
+                                    },
+                                },
+                                count: 1,
+                            },
+                            from: ["hand", "trash"],
+                            payCost: false,
+                            optional: true,
+                        },
+                    ],
+                },
+            ],
+            keywords: [
+                {
+                    keyword: "Delay",
+                    raw: "＜Delay＞",
+                },
+            ],
+        },
+        {
+            trigger: "Security",
+            actions: [
+                {
+                    kind: "PlaceInBattleAreaSelf",
+                },
+            ],
+            isSecurity: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT19-099", compiled);

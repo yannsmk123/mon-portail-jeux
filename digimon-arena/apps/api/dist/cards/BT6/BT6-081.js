@@ -1,0 +1,83 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "Trash",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            zone: "hand",
+                        },
+                        count: 1,
+                    },
+                },
+                {
+                    effectTextPart: "Then, you may play 1 purple level 4 or lower Digimon card from your trash without paying its memory cost.",
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            colors: ["Purple"],
+                            levelComparison: {
+                                op: "lte",
+                                value: 4,
+                            },
+                        },
+                        count: 1,
+                    },
+                    from: ["trash"],
+                    payCost: false,
+                    optional: true,
+                },
+            ],
+        },
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenTrashedFromHand",
+                    bySourceController: "mine",
+                    actions: [
+                        {
+                            kind: "ModifyDP",
+                            target: {
+                                filter: {
+                                    isSelfRef: true,
+                                },
+                                count: 1,
+                                isSelf: true,
+                            },
+                            amount: 2000,
+                            duration: "forTheTurn",
+                        },
+                        {
+                            kind: "GainKeyword",
+                            target: {
+                                filter: {
+                                    isSelfRef: true,
+                                },
+                                count: 1,
+                                isSelf: true,
+                            },
+                            keyword: {
+                                keyword: "SecurityAttack",
+                                amount: 1,
+                                raw: "＜Security Attack +1＞",
+                            },
+                            duration: "forTheTurn",
+                        },
+                    ],
+                },
+            ],
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT6-081", compiled);

@@ -1,0 +1,78 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const textOrTs = [
+    { tokens: ["Three Musketeers"], match: "text" },
+    { tokens: ["TS"], match: "trait" },
+];
+export const compiled = {
+    effects: [
+        {
+            trigger: "StartOfYourMainPhase",
+            actions: [
+                {
+                    kind: "Trash",
+                    target: { filter: { controller: "mine", zone: "hand", nameOrTrait: textOrTs }, count: 1 },
+                    optional: true,
+                    abortOnDecline: true,
+                    raw: "By trashing 1 card with [Three Musketeers] in its text or the [TS] trait from your hand",
+                },
+                { kind: "Draw", controller: "mine", amount: 1 },
+                { kind: "GainMemory", amount: 1 },
+            ],
+        },
+        {
+            trigger: "Main",
+            actions: [
+                {
+                    kind: "CostGatedBlock",
+                    cost: {
+                        kind: "compound",
+                        costs: [
+                            {
+                                kind: "suspend",
+                                target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
+                            },
+                            {
+                                kind: "trash",
+                                target: {
+                                    filter: {
+                                        controller: "mine",
+                                        kind: ["Option"],
+                                        hostFilter: { controller: "mine", kind: ["Digimon"] },
+                                    },
+                                    orFilters: [{ controller: "mine", kind: ["Option"], zone: "hand" }],
+                                    from: ["hand", "digivolutionCards"],
+                                    count: 1,
+                                },
+                            },
+                        ],
+                    },
+                    optional: true,
+                    abortOnDecline: true,
+                    actions: [
+                        {
+                            kind: "Digivolve",
+                            target: { filter: { controller: "mine", kind: ["Digimon"] }, count: 1 },
+                            into: { controllerDefault: "mine", kind: ["Digimon"], nameOrTrait: textOrTs },
+                            from: ["hand", "trash"],
+                            reduceCost: 1,
+                            payCost: true,
+                            optional: true,
+                            abortOnDecline: true,
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "Security",
+            isSecurity: true,
+            actions: [
+                { kind: "PlayWithoutCost", target: { filter: { isSelfRef: true }, count: 1, isSelf: true }, payCost: false },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [],
+};
+registerIrCard("BT25-092", compiled);

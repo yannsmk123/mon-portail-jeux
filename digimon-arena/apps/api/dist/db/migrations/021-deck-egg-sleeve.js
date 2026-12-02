@@ -1,0 +1,4 @@
+export const deckEggSleeve = {
+    id: "021-deck-egg-sleeve",
+    up: "ALTER TABLE saved_decks ADD COLUMN IF NOT EXISTS egg_sleeve_id text",
+};

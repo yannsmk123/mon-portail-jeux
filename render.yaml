@@ -3,7 +3,7 @@ services:
     name: mon-portail-jeux
     runtime: node
     plan: free
-    buildCommand: npm install
+    buildCommand: bash build-render-v31.sh
     startCommand: npm start
     autoDeployTrigger: commit
     healthCheckPath: /health

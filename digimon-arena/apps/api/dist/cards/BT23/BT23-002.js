@@ -1,0 +1,32 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "Draw",
+                    controller: "mine",
+                    amount: 1,
+                    condition: {
+                        kind: "selfHasTrait",
+                        filter: {
+                            nameOrTrait: [
+                                {
+                                    tokens: ["CS"],
+                                    match: "trait",
+                                },
+                            ],
+                        },
+                        raw: "this Digimon has the [CS] trait",
+                    },
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT23-002", compiled);

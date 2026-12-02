@@ -1,0 +1,40 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenSecurityRemoved",
+                    fireCondition: {
+                        kind: "triggerRemovedSecuritySeat",
+                        seat: "mine",
+                    },
+                    actions: [
+                        {
+                            kind: "GainKeyword",
+                            target: {
+                                filter: {
+                                    controller: "mine",
+                                    kind: ["Digimon"],
+                                },
+                                count: 1,
+                            },
+                            keyword: {
+                                keyword: "Jamming",
+                                raw: "＜Jamming＞",
+                            },
+                            duration: "forTheTurn",
+                        },
+                    ],
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT13-003", compiled);

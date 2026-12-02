@@ -1,0 +1,24 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    from: ["hand", "trash"],
+                    payCost: false,
+                    optional: true,
+                    target: {
+                        filter: { controller: "mine", nameOrTrait: [{ tokens: ["Tinkermon"], match: "nameExact" }] },
+                        count: 1,
+                    },
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT1-056", compiled);
+export default compiled;

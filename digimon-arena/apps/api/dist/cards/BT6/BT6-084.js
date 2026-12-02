@@ -1,0 +1,74 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Huckmon"],
+                                    match: "name",
+                                },
+                                {
+                                    tokens: ["Royal Knight"],
+                                    match: "trait",
+                                },
+                            ],
+                        },
+                        count: "all",
+                    },
+                    amount: 2000,
+                    duration: "permanent",
+                    continuous: true,
+                },
+            ],
+        },
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "GainMemory",
+                    amount: 1,
+                },
+            ],
+        },
+        {
+            trigger: "Rule",
+            actions: [
+                {
+                    kind: "GrantStatic",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    grant: "name",
+                    tokens: ["Sistermon Noir"],
+                },
+                {
+                    kind: "GrantStatic",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    grant: "trait",
+                    tokens: ["Virus"],
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT6-084", compiled);

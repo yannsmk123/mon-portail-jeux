@@ -1,0 +1,82 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "EndOfYourTurn",
+            actions: [
+                {
+                    kind: "Digivolve",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    into: {
+                        controllerDefault: "mine",
+                        kind: ["Digimon"],
+                        nameOrTrait: [
+                            {
+                                tokens: ["Ver.4"],
+                                match: "trait",
+                            },
+                        ],
+                    },
+                    from: ["hand", "trash"],
+                    payCost: true,
+                    optional: true,
+                    cost: {
+                        kind: "place",
+                        optional: true,
+                        target: {
+                            filter: {
+                                zone: "trash",
+                                controller: "mine",
+                                kind: ["Digimon"],
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["Ver.4"],
+                                        match: "trait",
+                                    },
+                                ],
+                            },
+                            count: 3,
+                            from: ["trash"],
+                        },
+                        raw: "By placing 3 Digimon cards with the [Ver.4] trait from your trash face down as this Digimon's bottom digivolution cards",
+                        destination: "digivolutionStack",
+                        position: "bottom",
+                        host: "self",
+                        faceDown: true,
+                    },
+                    abortOnDecline: true,
+                },
+            ],
+            frequency: "OncePerTurn",
+        },
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "ModifySecurityDP",
+                    controller: "opponent",
+                    amount: -3000,
+                    duration: "permanent",
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 3,
+            traits: ["DM"],
+            cost: 2,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("EX9-028", compiled);

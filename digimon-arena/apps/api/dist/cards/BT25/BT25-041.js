@@ -1,0 +1,90 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const trait = [{ tokens: ["Glowing Dawn"], match: "trait" }];
+const digimon = {
+    kind: "PlayWithoutCost",
+    target: {
+        filter: { controller: "mine", kind: ["Digimon", "Tamer"], nameOrTrait: trait },
+        count: 1,
+    },
+    from: ["hand"],
+    payCost: true,
+    reduceCostBy: 3,
+};
+const option = {
+    kind: "UseOptionWithoutCost",
+    filter: { controller: "mine", kind: ["Option"], nameOrTrait: trait },
+    from: ["hand"],
+    payCost: true,
+    reduceCostBy: 3,
+};
+function playOrUseWithCost(cost) {
+    return {
+        kind: "Modal",
+        choose: 1,
+        labels: ["Play a Glowing Dawn Digimon or Tamer", "Use a Glowing Dawn Option"],
+        options: [[{ ...digimon }], [{ ...option }]],
+        cost,
+    };
+}
+function turnEffect() {
+    return {
+        trigger: "WhenDigivolving",
+        actions: [
+            {
+                kind: "Modal",
+                choose: 1,
+                labels: ["Add your top security card", "Trash a bottom face-down Tamer card"],
+                options: [
+                    [
+                        playOrUseWithCost({
+                            kind: "securityToHand",
+                            raw: "by adding your top security card to the hand",
+                        }),
+                    ],
+                    [
+                        playOrUseWithCost({
+                            kind: "trashBottomFaceDownUnderTamer",
+                            controller: "mine",
+                            raw: "by trashing the bottom face-down card from under any of your Tamers",
+                        }),
+                    ],
+                ],
+                condition: { kind: "isYourTurn", raw: "it's your turn" },
+                optional: true,
+                abortOnDecline: true,
+            },
+        ],
+        frequency: "OncePerTurn",
+        sharedUseKey: "ir-shared-0",
+    };
+}
+const compiled = {
+    effects: [
+        { trigger: "Static", actions: [], keywords: [{ keyword: "Alliance" }] },
+        { ...turnEffect(), trigger: "WhenDigivolving" },
+        { ...turnEffect(), trigger: "WhenAttacking" },
+        {
+            trigger: "EndOfAttack",
+            actions: [
+                {
+                    kind: "Unsuspend",
+                    target: { filter: { isSelfRef: true, kind: ["Digimon"], nameOrTrait: trait }, count: 1, isSelf: true },
+                    cost: {
+                        kind: "trashBottomFaceDownUnderTamer",
+                        controller: "mine",
+                        raw: "By trashing the bottom face-down card from under any of your Tamers",
+                    },
+                    optional: true,
+                    abortOnDecline: true,
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [{ level: 4, traits: ["Glowing Dawn"], cost: 3, isAlternate: true }],
+};
+export { compiled };
+registerIrCard("BT25-041", compiled);

@@ -1,0 +1,38 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "Draw",
+                    controller: "mine",
+                    amount: 1,
+                    cost: {
+                        kind: "place",
+                        target: {
+                            filter: {
+                                controller: "mine",
+                                zone: "hand",
+                            },
+                            count: 1,
+                        },
+                        underFilter: {
+                            controller: "mine",
+                            kind: ["Tamer"],
+                            nameOrTrait: [{ tokens: ["Glowing Dawn"], match: "trait" }],
+                        },
+                        faceDown: true,
+                    },
+                    optional: true,
+                    abortOnDecline: true,
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT26-004", compiled);

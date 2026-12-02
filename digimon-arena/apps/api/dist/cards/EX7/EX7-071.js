@@ -1,0 +1,121 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            isInherited: true,
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "onDigivolutionCardDiscarded",
+                    sourceFilter: {
+                        isSelfRef: true,
+                    },
+                    requireByEffect: true,
+                    actions: [
+                        {
+                            kind: "GainMemory",
+                            amount: 1,
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "Static",
+            actions: [
+                {
+                    kind: "WaiveColorRequirement",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    condition: {
+                        kind: "youHave",
+                        filter: {
+                            controllerDefault: "mine",
+                            kind: ["Digimon"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Three Musketeers"],
+                                    match: "trait",
+                                },
+                            ],
+                        },
+                        raw: "you have a Digimon with the [Three Musketeers] trait",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "Main",
+            actions: [
+                {
+                    effectTextPart: "[Main] Delete 1 of your opponent's level 3 Digimon, level 4 Digimon, and level 5 Digimon.",
+                    kind: "Delete",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                            levels: [3],
+                        },
+                        count: 1,
+                    },
+                    additionalSimultaneousTargets: [
+                        { count: 1, filter: { controller: "opponent", kind: ["Digimon"], levels: [4] } },
+                        { count: 1, filter: { controller: "opponent", kind: ["Digimon"], levels: [5] } },
+                    ],
+                },
+                {
+                    effectTextPart: "Then, place this card as the bottom digivolution card of 1 of your Digimon with the [Three Musketeers] trait.",
+                    kind: "PlaceUnder",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    position: "bottom",
+                    underFilter: {
+                        controller: "mine",
+                        kind: ["Digimon"],
+                        nameOrTrait: [
+                            {
+                                tokens: ["Three Musketeers"],
+                                match: "trait",
+                            },
+                        ],
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "Security",
+            actions: [
+                {
+                    kind: "Delete",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                            levels: [3],
+                        },
+                        count: 1,
+                    },
+                    additionalSimultaneousTargets: [
+                        { count: 1, filter: { controller: "opponent", kind: ["Digimon"], levels: [4] } },
+                        { count: 1, filter: { controller: "opponent", kind: ["Digimon"], levels: [5] } },
+                    ],
+                },
+            ],
+            isSecurity: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("EX7-071", compiled);

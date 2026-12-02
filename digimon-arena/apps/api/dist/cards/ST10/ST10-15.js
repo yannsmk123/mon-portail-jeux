@@ -1,0 +1,51 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "Main",
+            actions: [
+                {
+                    kind: "TrashTopDeck",
+                    controller: "mine",
+                    amount: 3,
+                },
+                {
+                    effectTextPart: "Then, if you have a yellow Digimon in play, return 1 yellow or purple Digimon card from your trash to your hand.",
+                    kind: "Return",
+                    target: {
+                        filter: {
+                            zone: "trash",
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            colors: ["Yellow", "Purple"],
+                        },
+                        count: 1,
+                    },
+                    to: "hand",
+                    condition: {
+                        kind: "youHave",
+                        filter: {
+                            zone: "battleArea",
+                            controllerDefault: "mine",
+                            kind: ["Digimon"],
+                            colors: ["Yellow"],
+                        },
+                        raw: "you have a yellow Digimon in play",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "Security",
+            actions: [
+                {
+                    kind: "ActivateMain",
+                },
+            ],
+            isSecurity: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("ST10-15", compiled);

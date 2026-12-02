@@ -1,0 +1,190 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [
+                {
+                    kind: "Replacement",
+                    event: "wouldBePlayed",
+                    sourceFilter: {
+                        isSelfRef: true,
+                    },
+                    actions: [
+                        {
+                            kind: "Replacement",
+                            event: "wouldBePlayed",
+                            mode: "reduceCost",
+                            amount: 3,
+                            raw: "reduce the play cost by 3",
+                            condition: {
+                                kind: "youHave",
+                                filter: {
+                                    controllerDefault: "mine",
+                                    kind: ["Tamer"],
+                                    nameOrTrait: [
+                                        {
+                                            tokens: ["Tai Kamiya"],
+                                            match: "name",
+                                        },
+                                    ],
+                                },
+                                raw: "you have a Tamer with [Tai Kamiya] in its name",
+                            },
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "Modal",
+                    choose: 1,
+                    options: [
+                        [
+                            {
+                                kind: "Delete",
+                                target: {
+                                    filter: {
+                                        controller: "opponent",
+                                        kind: ["Digimon"],
+                                        dp: {
+                                            op: "lte",
+                                            value: 8000,
+                                        },
+                                    },
+                                    count: 1,
+                                },
+                            },
+                        ],
+                        [
+                            {
+                                kind: "Digivolve",
+                                target: {
+                                    filter: {
+                                        controller: "mine",
+                                        kind: ["Digimon"],
+                                        nameOrTrait: [
+                                            {
+                                                tokens: ["Gabumon"],
+                                                match: "nameExact",
+                                            },
+                                        ],
+                                    },
+                                    count: 1,
+                                },
+                                into: {
+                                    controllerDefault: "mine",
+                                    kind: ["Digimon"],
+                                    nameOrTrait: [
+                                        {
+                                            tokens: ["MetalGarurumon"],
+                                            match: "nameExact",
+                                        },
+                                    ],
+                                },
+                                payCost: false,
+                                from: ["hand"],
+                                ignoreRequirements: true,
+                                optional: true,
+                                allowNoTarget: true,
+                            },
+                        ],
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "Modal",
+                    choose: 1,
+                    options: [
+                        [
+                            {
+                                kind: "Delete",
+                                target: {
+                                    filter: {
+                                        controller: "opponent",
+                                        kind: ["Digimon"],
+                                        dp: {
+                                            op: "lte",
+                                            value: 8000,
+                                        },
+                                    },
+                                    count: 1,
+                                },
+                            },
+                        ],
+                        [
+                            {
+                                kind: "Digivolve",
+                                target: {
+                                    filter: {
+                                        controller: "mine",
+                                        kind: ["Digimon"],
+                                        nameOrTrait: [
+                                            {
+                                                tokens: ["Gabumon"],
+                                                match: "nameExact",
+                                            },
+                                        ],
+                                    },
+                                    count: 1,
+                                },
+                                into: {
+                                    controllerDefault: "mine",
+                                    kind: ["Digimon"],
+                                    nameOrTrait: [
+                                        {
+                                            tokens: ["MetalGarurumon"],
+                                            match: "nameExact",
+                                        },
+                                    ],
+                                },
+                                payCost: false,
+                                from: ["hand"],
+                                ignoreRequirements: true,
+                                optional: true,
+                                allowNoTarget: true,
+                            },
+                        ],
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "SecurityManipulation",
+                    op: "trashTop",
+                    controller: "opponent",
+                    amount: 1,
+                    condition: {
+                        kind: "selfHasNameContaining",
+                        names: ["Omnimon"],
+                        raw: "this Digimon has [Omnimon] in its name",
+                    },
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 5,
+            names: ["Greymon"],
+            cost: 3,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("BT17-015", compiled);
+export { compiled };

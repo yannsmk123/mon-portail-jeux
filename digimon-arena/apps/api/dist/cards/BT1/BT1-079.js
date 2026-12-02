@@ -1,0 +1,23 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "WhenAttacking",
+            isInherited: true,
+            actions: [
+                {
+                    kind: "Suspend",
+                    target: {
+                        filter: { controller: "opponent", kind: ["Digimon"], excludeKeywords: ["Blocker"] },
+                        count: 1,
+                        forceSelection: true,
+                    },
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT1-079", compiled);
+export default compiled;

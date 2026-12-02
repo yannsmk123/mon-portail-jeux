@@ -1,0 +1,59 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "RevealAdd",
+                    revealCount: 4,
+                    add: [
+                        {
+                            filter: {
+                                controllerDefault: "mine",
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["Insectoid"],
+                                        match: "trait",
+                                    },
+                                ],
+                            },
+                            count: 1,
+                            to: "hand",
+                        },
+                    ],
+                    rest: "deckBottom",
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "Aura",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    effect: {
+                        kind: "modifyDP",
+                        amount: 1000,
+                    },
+                    while: {
+                        kind: "selfIsSuspended",
+                        raw: "this Digimon is suspended",
+                    },
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [{ colors: ["Green"], level: 2, cost: 0, isAlternate: false }],
+};
+registerIrCard("BT16-037", compiled);
+export { compiled };

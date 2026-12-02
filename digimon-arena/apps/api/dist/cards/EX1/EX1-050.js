@@ -1,0 +1,65 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "RevealAdd",
+                    revealCount: 3,
+                    add: [
+                        {
+                            filter: {
+                                controllerDefault: "mine",
+                                kind: ["Digimon"],
+                                levels: [6],
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["Machine"],
+                                        match: "trait",
+                                    },
+                                ],
+                            },
+                            count: 1,
+                            to: "hand",
+                        },
+                    ],
+                    rest: "trash",
+                    optional: true,
+                },
+            ],
+        },
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "Delete",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                            playCostLte: 5,
+                        },
+                        count: 1,
+                    },
+                    condition: {
+                        kind: "selfHasTrait",
+                        filter: {
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Machine"],
+                                    match: "trait",
+                                },
+                            ],
+                        },
+                        raw: "this Digimon has [Machine] in its traits",
+                    },
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("EX1-050", compiled);

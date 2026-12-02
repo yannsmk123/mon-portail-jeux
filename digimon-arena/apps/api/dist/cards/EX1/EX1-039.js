@@ -1,0 +1,41 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenSuspended",
+                    sourceFilter: {
+                        controller: "opponent",
+                        kind: ["Digimon"],
+                    },
+                    actions: [
+                        {
+                            kind: "GainKeyword",
+                            target: {
+                                filter: {
+                                    isSelfRef: true,
+                                },
+                                count: 1,
+                                isSelf: true,
+                            },
+                            keyword: {
+                                keyword: "SecurityAttack",
+                                amount: 1,
+                                raw: "＜Security Attack +1＞",
+                            },
+                            duration: "forTheTurn",
+                        },
+                    ],
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("EX1-039", compiled);

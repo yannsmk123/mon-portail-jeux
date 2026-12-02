@@ -1,0 +1,80 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "Draw",
+                    controller: "mine",
+                    amount: 1,
+                    condition: {
+                        kind: "youHave",
+                        filter: {
+                            controllerDefault: "mine",
+                            kind: ["Tamer"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Matt Ishida"],
+                                    match: "name",
+                                },
+                            ],
+                        },
+                        raw: "you have a Tamer with [Matt Ishida] in its name",
+                    },
+                },
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Tamer"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Matt Ishida"],
+                                    match: "name",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    from: ["hand"],
+                    payCost: true,
+                    reduceCostBy: 3,
+                    condition: {
+                        kind: "youHaveNone",
+                        filter: {
+                            controllerDefault: "mine",
+                            kind: ["Tamer"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Matt Ishida"],
+                                    match: "name",
+                                },
+                            ],
+                        },
+                        raw: "you don't have a Tamer with [Matt Ishida] in its name",
+                    },
+                    optional: true,
+                },
+            ],
+        },
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "Draw",
+                    controller: "mine",
+                    amount: 1,
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [{ level: 3, names: ["Gabumon"], cost: 2, isAlternate: true }],
+};
+registerIrCard("BT15-024", compiled);
+export { compiled };

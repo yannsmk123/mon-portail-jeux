@@ -1,0 +1,92 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "StartOfYourMainPhase",
+            actions: [
+                {
+                    kind: "Digivolve",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    into: {
+                        controllerDefault: "mine",
+                        nameOrTrait: [
+                            {
+                                tokens: ["Hudiemon"],
+                                match: "nameExact",
+                            },
+                        ],
+                    },
+                    from: ["hand", "trash"],
+                    payCost: true,
+                    reduceCost: 2,
+                    optional: true,
+                    cost: {
+                        kind: "place",
+                        optional: true,
+                        targetIsPermanent: true,
+                        shedOwnCards: true,
+                        target: {
+                            filter: {
+                                controller: "mine",
+                                zone: "battleArea",
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["Erika Mishima"],
+                                        match: "nameExact",
+                                    },
+                                ],
+                            },
+                            count: 1,
+                        },
+                        raw: "By placing 1 of your [Erika Mishima] as this Digimon's bottom digivolution card",
+                        destination: "digivolutionStack",
+                        position: "bottom",
+                        host: "self",
+                    },
+                    abortOnDecline: true,
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Hudie"],
+                                    match: "trait",
+                                },
+                            ],
+                        },
+                        count: "all",
+                    },
+                    amount: 1000,
+                    duration: "permanent",
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 2,
+            traits: ["CS"],
+            cost: 0,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("BT23-040", compiled);

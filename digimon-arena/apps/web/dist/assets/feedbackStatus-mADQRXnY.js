@@ -1,0 +1,1 @@
+import{af as a}from"./index-BjnyAQsb.js";const S={[a.NEW.value]:"neutral",[a.TRIAGED.value]:"warning",[a.IN_PROGRESS.value]:"warning",[a.RESOLVED.value]:"success",[a.WONT_FIX.value]:"danger",[a.DUPLICATE.value]:"neutral"},E="closed",u=[a.NEW.value,a.TRIAGED.value,a.IN_PROGRESS.value,E];export{E as F,u as a,S as b};

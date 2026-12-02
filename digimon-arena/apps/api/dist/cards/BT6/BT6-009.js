@@ -1,0 +1,39 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "RevealAdd",
+                    revealCount: 5,
+                    add: [
+                        {
+                            filter: {
+                                controllerDefault: "mine",
+                                kind: ["Digimon"],
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["Huckmon", "Jesmon"],
+                                        match: "name",
+                                    },
+                                    {
+                                        tokens: ["Sistermon"],
+                                        match: "name",
+                                    },
+                                ],
+                            },
+                            count: 2,
+                            to: "hand",
+                            optional: true,
+                        },
+                    ],
+                    rest: "deckBottom",
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT6-009", compiled);

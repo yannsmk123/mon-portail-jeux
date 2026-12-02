@@ -1,0 +1,10 @@
+export const COMMUNITY_DECK_NAME_MAX = 40;
+export const COMMUNITY_GUIDE_MAX = 5000;
+export const COMMUNITY_PAGE_SIZE = 24;
+export const COMMUNITY_SORTS = ["top", "new"];
+export const COMMUNITY_PERIODS = ["week", "month", "all"];
+export const COMMUNITY_REPORT_REASONS = ["offensive_name", "inappropriate_content", "spam", "other"];
+export const COMMUNITY_REPORT_DETAILS_MAX = 500;
+export const COMMUNITY_MODERATION_ACTIONS = ["hide", "restore", "decline_review"];
+export const COMMUNITY_MODERATION_NOTE_MAX = 500;
+//# sourceMappingURL=community.js.map

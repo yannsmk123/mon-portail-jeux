@@ -1,0 +1,83 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            or: [
+                                {
+                                    kind: ["Digimon"],
+                                    levels: [3],
+                                },
+                                {
+                                    kind: ["Digimon"],
+                                    nameOrTrait: [
+                                        {
+                                            tokens: ["Whamon"],
+                                            match: "nameExact",
+                                        },
+                                    ],
+                                },
+                            ],
+                            zone: "digivolutionCards",
+                        },
+                        count: 1,
+                    },
+                    fromOwnDigivolutionStack: true,
+                    payCost: false,
+                    optional: true,
+                },
+            ],
+        },
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenPlayed",
+                    sourceFilter: {
+                        controller: "mine",
+                        kind: ["Digimon"],
+                        fromDigivolution: true,
+                    },
+                    actions: [
+                        {
+                            kind: "TrashDigivolution",
+                            target: {
+                                filter: {
+                                    controller: "opponent",
+                                    kind: ["Digimon"],
+                                    levelComparison: {
+                                        op: "lte",
+                                        value: 4,
+                                    },
+                                },
+                                count: 1,
+                            },
+                            amount: "all",
+                            raw: "Trash all of the digivolution cards of that Digimon.",
+                        },
+                        {
+                            kind: "Return",
+                            target: {
+                                filter: {},
+                                count: 1,
+                                sameTarget: true,
+                            },
+                            to: "hand",
+                        },
+                    ],
+                    raw: "whenPlayed",
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT7-028", compiled);

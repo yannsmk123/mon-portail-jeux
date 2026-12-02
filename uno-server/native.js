@@ -20,6 +20,7 @@ async function installUnoNative(httpServer, isAuthorized = () => true) {
   }
   const io = new Server(httpServer, {
     path: '/socket.io',
+    destroyUpgrade: false,
     serveClient: true,
     transports: ['polling', 'websocket'],
     // Le code d'accès SITE_ACCESS_CODE du portail est aussi requis pour les sockets.

@@ -1,0 +1,122 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "StartOfYourTurn",
+            actions: [
+                {
+                    kind: "SetMemory",
+                    value: 3,
+                    condition: {
+                        kind: "memoryAtMost",
+                        value: 2,
+                        controller: "mine",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "StartOfYourMainPhase",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Agumon", "Gabumon"],
+                                    match: "nameExact",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    from: ["hand"],
+                    payCost: false,
+                    condition: {
+                        kind: "permanentCount",
+                        filter: { controller: "mine", kind: ["Digimon"] },
+                        op: "lte",
+                        value: 1,
+                        raw: "you have 1 or fewer Digimon",
+                    },
+                    optional: true,
+                },
+            ],
+        },
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Agumon", "Gabumon"],
+                                    match: "nameExact",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    from: ["hand"],
+                    payCost: false,
+                    condition: {
+                        kind: "permanentCount",
+                        filter: { controller: "mine", kind: ["Digimon"] },
+                        op: "lte",
+                        value: 1,
+                        raw: "you have 1 or fewer Digimon",
+                    },
+                    optional: true,
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Greymon", "Garurumon", "Omnimon"],
+                                    match: "name",
+                                },
+                            ],
+                        },
+                        count: "all",
+                    },
+                    amount: 1000,
+                    duration: "permanent",
+                },
+            ],
+        },
+        {
+            trigger: "Security",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    payCost: false,
+                },
+            ],
+            isSecurity: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT22-084", compiled);

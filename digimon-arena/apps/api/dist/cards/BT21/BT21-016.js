@@ -1,0 +1,111 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [],
+            keywords: [
+                {
+                    keyword: "Raid",
+                    raw: "＜Raid＞",
+                },
+            ],
+        },
+        {
+            trigger: "Static",
+            actions: [],
+            keywords: [
+                {
+                    keyword: "Piercing",
+                    raw: "＜Piercing＞",
+                },
+            ],
+        },
+        {
+            trigger: "OnDeletion",
+            actions: [
+                {
+                    effectTextPart: "[On Deletion] You may place 1 Digimon card with the [Xros Heart]/[Blue Flare]/[Hero] trait from your hand or trash under any of your Tamers.",
+                    kind: "PlaceUnder",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Xros Heart", "Blue Flare", "Hero"],
+                                    match: "trait",
+                                },
+                            ],
+                        },
+                        count: 1,
+                        from: ["hand", "trash"],
+                    },
+                    underFilter: {
+                        controller: "mine",
+                        kind: ["Tamer"],
+                        excludeToken: true,
+                    },
+                    optional: true,
+                },
+                {
+                    effectTextPart: "[On Deletion] You may place 1 Digimon card with the [Xros Heart]/[Blue Flare]/[Hero] trait from your hand or trash under any of your Tamers.",
+                    kind: "PlaceUnder",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    underFilter: {
+                        controller: "mine",
+                        kind: ["Tamer"],
+                        excludeToken: true,
+                    },
+                    optional: true,
+                },
+            ],
+        },
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    amount: 2000,
+                    duration: "permanent",
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 3,
+            traits: ["Xros Heart", "Hero"],
+            cost: 2,
+            isAlternate: true,
+        },
+    ],
+    digiXrosRequirement: [
+        {
+            materials: [
+                {
+                    traits: ["Xros Heart"],
+                },
+            ],
+            count: 1,
+            maxMaterials: 1,
+        },
+    ],
+};
+registerIrCard("BT21-016", compiled);

@@ -1,0 +1,30 @@
+/** Single-process directory: the room and the lookup are always in the same memory. */
+export function createLocalRoomCodeDirectory() {
+    const codes = new Map();
+    return {
+        claim: (code, roomId) => void codes.set(code, roomId),
+        resolve: (code) => Promise.resolve(codes.get(code)),
+        release: (code, roomId) => {
+            if (codes.get(code) === roomId)
+                codes.delete(code);
+        },
+    };
+}
+/**
+ * Cluster directory backed by the shared presence.
+ *
+ * Writes are fire-and-forget on purpose: `claim` runs inside the room's constructor and `release`
+ * inside its disposal, neither of which can await. A lost write costs one unreachable code, not a
+ * corrupted match — and a stale entry resolves to a room the matchmaker then reports as gone.
+ */
+export function createSharedRoomCodeDirectory(presence, keyPrefix) {
+    const key = `${keyPrefix}room-codes`;
+    const onFailure = (action) => (error) => console.error(`[cluster] room code ${action} failed`, error);
+    return {
+        claim: (code, roomId) => void Promise.resolve(presence.hset(key, code, roomId)).catch(onFailure("claim")),
+        resolve: async (code) => (await presence.hget(key, code)) ?? undefined,
+        release: (code, roomId) => void Promise.resolve(presence.hget(key, code))
+            .then((owner) => (owner === roomId ? presence.hdel(key, code) : undefined))
+            .catch(onFailure("release")),
+    };
+}

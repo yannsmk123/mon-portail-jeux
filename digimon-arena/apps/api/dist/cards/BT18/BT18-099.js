@@ -1,0 +1,156 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [
+                {
+                    kind: "WaiveColorRequirement",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    condition: {
+                        kind: "youHave",
+                        filter: {
+                            controllerDefault: "mine",
+                            kind: ["Digimon"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Knightmon"],
+                                    match: "text",
+                                },
+                            ],
+                        },
+                        raw: "you have a Digimon with [Knightmon] in its text",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "Main",
+            actions: [
+                {
+                    kind: "GrantAuraToOpponents",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                    effectText: "[Start of Your Main Phase] This Digimon attacks.",
+                    duration: "untilOpponentTurnEnd",
+                },
+                {
+                    effectTextPart: "Then, place this card in the battle area.",
+                    kind: "PlaceInBattleAreaSelf",
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenAttackTargetSwitched",
+                    actions: [
+                        {
+                            kind: "GainKeyword",
+                            target: {
+                                filter: {
+                                    isSelfRef: true,
+                                },
+                                count: 1,
+                                isSelf: true,
+                            },
+                            keyword: {
+                                keyword: "Delay",
+                                raw: "＜Delay＞",
+                            },
+                            duration: "permanent",
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "Main",
+            keywords: [{ keyword: "Delay", raw: "＜Delay＞" }],
+            actions: [
+                {
+                    kind: "GainKeyword",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                        bindAs: "delayTarget",
+                    },
+                    keyword: {
+                        keyword: "Piercing",
+                        raw: "＜Piercing＞",
+                    },
+                    duration: "untilYourTurnEnd",
+                    requiresDelayArmed: true,
+                },
+                {
+                    kind: "GainKeyword",
+                    target: {
+                        filter: {},
+                        count: 1,
+                        fromSelectionRef: "delayTarget",
+                    },
+                    keyword: {
+                        keyword: "SecurityAttack",
+                        amount: 1,
+                        raw: "＜Security Attack +1＞",
+                    },
+                    duration: "untilYourTurnEnd",
+                },
+            ],
+        },
+        {
+            trigger: "Security",
+            actions: [
+                {
+                    effectTextPart: "[Security] You may play 1 level 5 or lower Digimon card with [Knightmon] in its text from your trash without paying the cost.",
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            levelComparison: {
+                                op: "lte",
+                                value: 5,
+                            },
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Knightmon"],
+                                    match: "text",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    from: ["trash"],
+                    payCost: false,
+                    optional: true,
+                },
+                {
+                    effectTextPart: "Then, place this card in the battle area.",
+                    kind: "PlaceInBattleAreaSelf",
+                    optional: true,
+                },
+            ],
+            isSecurity: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT18-099", compiled);

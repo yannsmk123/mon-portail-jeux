@@ -1,0 +1,142 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "Trash",
+                    target: {
+                        filter: {
+                            zone: "hand",
+                            controller: "opponent",
+                        },
+                        count: 1,
+                        untilHandSize: 5,
+                    },
+                    trackCount: "trashedThisEffect",
+                    chooser: "opponent",
+                },
+                {
+                    kind: "Delete",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Tamer"],
+                        },
+                        count: 1,
+                    },
+                    scaling: {
+                        per: 2,
+                        unit: "namedCount",
+                        countSource: "trashedThisEffect",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "Trash",
+                    target: {
+                        filter: {
+                            zone: "hand",
+                            controller: "opponent",
+                        },
+                        count: 1,
+                        untilHandSize: 5,
+                    },
+                    trackCount: "trashedThisEffect",
+                    chooser: "opponent",
+                },
+                {
+                    kind: "Delete",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Tamer"],
+                        },
+                        count: 1,
+                    },
+                    scaling: {
+                        per: 2,
+                        unit: "namedCount",
+                        countSource: "trashedThisEffect",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "Replacement",
+                    event: "wouldLeavePlay",
+                    sourceFilter: {
+                        isSelfRef: true,
+                    },
+                    actions: [
+                        {
+                            kind: "Prevent",
+                            mode: "leavePlay",
+                            cost: {
+                                kind: "deleteOwn",
+                                target: {
+                                    filter: {
+                                        controller: "mine",
+                                        kind: ["Digimon"],
+                                        nameOrTrait: [
+                                            {
+                                                tokens: ["Composite"],
+                                                match: "trait",
+                                            },
+                                        ],
+                                    },
+                                    count: 1,
+                                },
+                                raw: "by deleting 1 of your Digimon with the [Composite] trait Digimon",
+                            },
+                            optional: true,
+                            abortOnDecline: true,
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "onDeletionOf",
+                    raw: "[All Turns] [Once Per Turn] When other Digimon or Tamers are deleted, trash your opponent's top security card.",
+                    effectTextPart: "[All Turns] [Once Per Turn] When other Digimon or Tamers are deleted, trash your opponent's top security card.",
+                    sourceFilter: {
+                        excludeSelf: true,
+                        kind: ["Digimon", "Tamer"],
+                    },
+                    actions: [
+                        {
+                            kind: "SecurityManipulation",
+                            op: "trashTop",
+                            controller: "opponent",
+                            amount: 1,
+                        },
+                    ],
+                },
+            ],
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            namesExact: ["Millenniummon"],
+            cost: 2,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("BT19-075", compiled);

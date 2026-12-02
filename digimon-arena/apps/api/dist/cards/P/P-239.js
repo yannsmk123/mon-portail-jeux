@@ -1,0 +1,86 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [],
+            keywords: [
+                {
+                    keyword: "Blocker",
+                    raw: "＜Blocker＞",
+                },
+            ],
+        },
+        {
+            trigger: "OnDeletion",
+            actions: [
+                {
+                    kind: "PlaceUnder",
+                    target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
+                    underFilter: {
+                        controller: "mine",
+                        kind: ["Digimon"],
+                        nameOrTrait: [{ tokens: ["Myotismon"], match: "text" }],
+                    },
+                    position: "bottom",
+                    bindHostAs: "myotismonHost",
+                    optional: true,
+                    abortOnDecline: true,
+                    raw: "By placing this Digimon card as the bottom digivolution card of 1 of your Digimon with [Myotismon] in its text",
+                },
+                {
+                    kind: "Digivolve",
+                    condition: { kind: "ifThisEffectActed", raw: "that Digimon" },
+                    target: {
+                        filter: { boundRef: "myotismonHost", controller: "mine", kind: ["Digimon"] },
+                        count: 1,
+                    },
+                    into: {
+                        controllerDefault: "mine",
+                        kind: ["Digimon"],
+                        nameOrTrait: [{ tokens: ["Myotismon"], match: "name" }],
+                    },
+                    payCost: false,
+                    from: ["hand"],
+                    optional: true,
+                },
+            ],
+        },
+        {
+            trigger: "OnDeletion",
+            actions: [
+                {
+                    kind: "Delete",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                            levelComparison: {
+                                op: "lte",
+                                value: 4,
+                            },
+                        },
+                        count: 1,
+                    },
+                    cost: {
+                        kind: "trash",
+                        target: {
+                            filter: {
+                                zone: "hand",
+                                controller: "mine",
+                            },
+                            count: 1,
+                        },
+                        raw: "By trashing 1 card in your hand",
+                    },
+                    optional: true,
+                    abortOnDecline: true,
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("P-239", compiled);

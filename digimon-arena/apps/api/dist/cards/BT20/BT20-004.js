@@ -1,0 +1,56 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenPlayed",
+                    sourceFilter: {
+                        controller: "mine",
+                        kind: ["Digimon"],
+                        nameOrTrait: [
+                            {
+                                tokens: ["ACCEL"],
+                                match: "trait",
+                            },
+                        ],
+                    },
+                    actions: [
+                        {
+                            kind: "Digivolve",
+                            target: {
+                                filter: {
+                                    isSelfRef: true,
+                                },
+                                count: 1,
+                                isSelf: true,
+                            },
+                            into: {
+                                controllerDefault: "mine",
+                                kind: ["Digimon"],
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["ACCEL"],
+                                        match: "trait",
+                                    },
+                                ],
+                            },
+                            from: ["hand"],
+                            payCost: true,
+                            useAlternateCost: true,
+                            reduceCost: 2,
+                            optional: true,
+                        },
+                    ],
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT20-004", compiled);

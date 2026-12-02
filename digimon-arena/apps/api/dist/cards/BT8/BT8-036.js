@@ -1,0 +1,68 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [
+                {
+                    kind: "Replacement",
+                    event: "wouldBePlayed",
+                    sourceFilter: {
+                        controllerDefault: "mine",
+                        isSelfRef: true,
+                    },
+                    actions: [
+                        {
+                            kind: "Replacement",
+                            event: "wouldBePlayed",
+                            mode: "reduceCost",
+                            amount: 1,
+                            raw: "reduce the play cost of this card by 1",
+                            condition: {
+                                kind: "youHave",
+                                filter: {
+                                    zone: "battleArea",
+                                    controllerDefault: "mine",
+                                    kind: ["Digimon"],
+                                    colors: ["Blue"],
+                                },
+                                raw: "you have a blue Digimon in play",
+                            },
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                    amount: -3000,
+                    duration: "forTheTurn",
+                    condition: {
+                        kind: "youHave",
+                        filter: {
+                            zone: "battleArea",
+                            controllerDefault: "mine",
+                            kind: ["Digimon"],
+                            colors: ["Blue"],
+                        },
+                        raw: "you have a blue Digimon in play",
+                    },
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT8-036", compiled);

@@ -1,0 +1,63 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Kiyoshiro Higashimitarai"],
+                                    match: "nameExact",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    from: ["hand"],
+                    payCost: false,
+                    condition: {
+                        kind: "youHaveNone",
+                        filter: {
+                            controllerDefault: "mine",
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Kiyoshiro Higashimitarai"],
+                                    match: "nameExact",
+                                },
+                            ],
+                        },
+                        raw: "you don't have [Kiyoshiro Higashimitarai]",
+                    },
+                    optional: true,
+                },
+            ],
+        },
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenTrashedFromHand",
+                    requireByEffect: true,
+                    fireCondition: { kind: "triggerByYourEffect" },
+                    actions: [
+                        {
+                            kind: "GainMemory",
+                            amount: 1,
+                        },
+                    ],
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("RB1-013", compiled);

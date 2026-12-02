@@ -1,0 +1,97 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "Security",
+            timing: "endOfBattle",
+            isSecurity: true,
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenSecurityBattleEnded",
+                    once: true,
+                    actions: [
+                        {
+                            kind: "PlayWithoutCost",
+                            target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
+                            from: ["trash"],
+                            payCost: false,
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "GainKeyword",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 2,
+                    },
+                    keyword: {
+                        keyword: "SecurityAttack",
+                        amount: -1,
+                        raw: "＜Security Attack -1＞",
+                    },
+                    duration: "untilOpponentTurnEnd",
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "GainKeyword",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 2,
+                    },
+                    keyword: {
+                        keyword: "SecurityAttack",
+                        amount: -1,
+                        raw: "＜Security Attack -1＞",
+                    },
+                    duration: "untilOpponentTurnEnd",
+                },
+            ],
+        },
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                    amount: -2000,
+                    duration: "forTheTurn",
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 3,
+            traits: ["ADVENTURE"],
+            cost: 2,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("ST20-05", compiled);

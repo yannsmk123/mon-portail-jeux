@@ -1,0 +1,44 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "Delete",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                            dp: {
+                                op: "lte",
+                                value: 5000,
+                            },
+                        },
+                        count: 1,
+                    },
+                    condition: {
+                        kind: "youHave",
+                        filter: {
+                            zone: "battleArea",
+                            controllerDefault: "mine",
+                            kind: ["Digimon"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Sistermon"],
+                                    match: "name",
+                                },
+                            ],
+                        },
+                        raw: "you have a Digimon with [Sistermon] in its name in play",
+                    },
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT6-011", compiled);

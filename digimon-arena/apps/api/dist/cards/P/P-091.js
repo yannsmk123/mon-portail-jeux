@@ -1,0 +1,53 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [
+                {
+                    kind: "GainKeyword",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    keyword: {
+                        keyword: "Retaliation",
+                        raw: "＜Retaliation＞",
+                    },
+                    duration: "permanent",
+                },
+            ],
+            keywords: [
+                {
+                    keyword: "Raid",
+                    raw: "＜Raid＞",
+                },
+            ],
+        },
+        {
+            trigger: "OnDeletion",
+            actions: [
+                {
+                    kind: "Return",
+                    target: {
+                        filter: {
+                            zone: "trash",
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            colors: ["Red", "Purple"],
+                        },
+                        count: 1,
+                    },
+                    to: "hand",
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("P-091", compiled);

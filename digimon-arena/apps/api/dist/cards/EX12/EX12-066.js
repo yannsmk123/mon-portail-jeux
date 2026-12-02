@@ -1,0 +1,100 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "StartOfYourTurn",
+            actions: [
+                {
+                    kind: "SetMemory",
+                    value: 3,
+                    condition: { kind: "memoryAtMost", value: 2 },
+                },
+            ],
+        },
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenAttacking",
+                    sourceFilter: {
+                        controller: "mine",
+                        kind: ["Digimon"],
+                        nameOrTrait: [
+                            { tokens: ["Gammamon"], match: "text" },
+                            { tokens: ["VB"], match: "trait" },
+                        ],
+                    },
+                    cost: {
+                        kind: "suspend",
+                        target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
+                        raw: "by suspending this Tamer",
+                    },
+                    actions: [
+                        {
+                            kind: "Modal",
+                            choose: 1,
+                            labels: [
+                                "Digivolve the attacking Digimon into a level 6 or lower Gammamon/VB card",
+                                "Use a Gammamon/VB Option from hand",
+                            ],
+                            options: [
+                                [
+                                    {
+                                        kind: "Digivolve",
+                                        target: { sourceRef: "triggerSubject", filter: {}, count: 1 },
+                                        into: {
+                                            controllerDefault: "mine",
+                                            kind: ["Digimon"],
+                                            levelComparison: { op: "lte", value: 6 },
+                                            nameOrTrait: [
+                                                { tokens: ["Gammamon"], match: "text" },
+                                                { tokens: ["VB"], match: "trait" },
+                                            ],
+                                        },
+                                        from: ["hand"],
+                                        payCost: true,
+                                        reduceCost: 1,
+                                        optional: true,
+                                        abortOnDecline: true,
+                                    },
+                                ],
+                                [
+                                    {
+                                        kind: "UseOptionWithoutCost",
+                                        filter: {
+                                            controller: "mine",
+                                            kind: ["Option"],
+                                            nameOrTrait: [
+                                                { tokens: ["Gammamon"], match: "text" },
+                                                { tokens: ["VB"], match: "trait" },
+                                            ],
+                                        },
+                                        from: ["hand"],
+                                        payCost: true,
+                                        reduceCostBy: 2,
+                                        optional: true,
+                                    },
+                                ],
+                            ],
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "Security",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
+                    payCost: false,
+                },
+            ],
+            isSecurity: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("EX12-066", compiled);

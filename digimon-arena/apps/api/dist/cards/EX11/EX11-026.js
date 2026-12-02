@@ -1,0 +1,112 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "WhenMoving",
+            actions: [
+                {
+                    kind: "Suspend",
+                    target: {
+                        filter: {
+                            controllerDefault: "any",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                    optional: true,
+                },
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Avian", "Bird"],
+                                    match: "traitContains",
+                                },
+                                {
+                                    tokens: ["Vortex Warriors"],
+                                    match: "trait",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    amount: 3000,
+                    duration: "untilOpponentTurnEnd",
+                    condition: {
+                        kind: "lastSuspendedIsMine",
+                        raw: "this effect suspended your Digimon",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "Suspend",
+                    target: {
+                        filter: {
+                            controllerDefault: "any",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                    optional: true,
+                },
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Avian", "Bird"],
+                                    match: "traitContains",
+                                },
+                                {
+                                    tokens: ["Vortex Warriors"],
+                                    match: "trait",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    amount: 3000,
+                    duration: "untilOpponentTurnEnd",
+                    condition: {
+                        kind: "lastSuspendedIsMine",
+                        raw: "this effect suspended your Digimon",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenBattleWon",
+                    sourceFilter: {
+                        isSelfRef: true,
+                    },
+                    actions: [
+                        {
+                            kind: "GainMemory",
+                            amount: 1,
+                        },
+                    ],
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("EX11-026", compiled);

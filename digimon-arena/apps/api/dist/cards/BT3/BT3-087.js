@@ -1,0 +1,49 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            zone: "trash",
+                            controller: "mine",
+                            nameOrTrait: [
+                                {
+                                    tokens: ["MaloMyotismon"],
+                                    match: "nameExact",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    payCost: false,
+                    from: ["trash"],
+                    cost: {
+                        kind: "payMemory",
+                        memory: 3,
+                        raw: "by paying 3 memory",
+                    },
+                    optional: true,
+                    abortOnDecline: true,
+                },
+                {
+                    effectTextPart: "Then, delete this Digimon.",
+                    kind: "Delete",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT3-087", compiled);

@@ -322,6 +322,8 @@ function serveSplendor(req,res,relative){
  source.on('error',e=>{console.error('Fichier Splendor :',e.message);res.destroy(e)});
  source.pipe(res);
 }
+const digimonV31 = require("./portal-digimon.cjs");
+let digimon;
 const server=http.createServer(async (req,res)=>{
  try{
    const url=new URL(req.url||'/','http://localhost'); const pn=url.pathname;
@@ -333,6 +335,7 @@ const server=http.createServer(async (req,res)=>{
      res.writeHead(303,{Location:'/', 'Set-Cookie':`jeu_session=${exp}.${mac}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000${req.headers['x-forwarded-proto']==='https'?'; Secure':''}`});return res.end();
    }
    if(!userAllowed(req))return respond(res,403,loginPage());
+   if(digimonV31.matches(req.url||""))return digimon.handle(req,res);
    // Le serveur Lost Cities partage ce même port : réécriture interne du seul préfixe.
    // /api/create et /api/state restent réservés à MARVEL FUSION, sans collision.
    if(pn.startsWith('/api/lost-cities/')){
@@ -426,6 +429,7 @@ if(req.method==='GET'&&pn.startsWith('/games/')){
    return respond(res,404,'Page introuvable.','text/plain; charset=utf-8');
  }catch(e){console.error('Erreur portail:',e.message);if(!res.headersSent)json(res,e.status||((e.message.includes('volumineux')||e.message.includes('dépasse 20 Mo'))?413:400),{error:e.message||'Erreur du serveur.'})}
 });
+digimon=digimonV31.install({server,userAllowed,siteCode});
 installSplendorOnline(server,userAllowed);
 if(require.main===module)require('./uno-server/native').installUnoNative(server,userAllowed).then(()=>server.listen(PORT,'0.0.0.0',()=>{
  console.log(`\n🎮 PORTAIL DE JEUX — http://localhost:${PORT}`);

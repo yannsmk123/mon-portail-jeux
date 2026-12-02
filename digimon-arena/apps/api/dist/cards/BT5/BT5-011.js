@@ -1,0 +1,26 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            excludeSelf: true,
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                    amount: 3000,
+                    duration: "forTheTurn",
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT5-011", compiled);

@@ -1,0 +1,110 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [],
+            keywords: [
+                {
+                    keyword: "Partition",
+                    raw: "＜Partition (blue Lv.4 & green Lv.4)＞",
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    effectTextPart: "[When Digivolving] Suspend all of your opponent's Digimon with as many or fewer digivolution cards as this Digimon.",
+                    kind: "Suspend",
+                    target: {
+                        filter: {
+                            digivolutionCardsCompareToSource: "lte",
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: "all",
+                    },
+                },
+                {
+                    kind: "Restrict",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: "all",
+                    },
+                    restriction: "unsuspend",
+                    duration: "untilOpponentTurnEnd",
+                    whileMatchesTargetFilter: true,
+                    condition: {
+                        kind: "isDnaDigivolving",
+                        raw: "DNA digivolving",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "Suspend",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            unsuspended: true,
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                },
+                {
+                    kind: "Unsuspend",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    condition: {
+                        kind: "ifThisEffectDidNotSuspend",
+                        raw: "this effect didn't suspend",
+                    },
+                },
+            ],
+            frequency: "OncePerTurn",
+        },
+        {
+            trigger: "Static",
+            actions: [],
+            isInherited: true,
+            keywords: [
+                {
+                    keyword: "Partition",
+                    raw: "＜Partition (blue Lv.4 & green Lv.4)＞",
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    dnaDigivolveRequirement: [
+        {
+            cost: 0,
+            materials: [
+                {
+                    color: "Blue",
+                    level: 4,
+                },
+                {
+                    color: "Green",
+                    level: 4,
+                },
+            ],
+        },
+    ],
+};
+registerIrCard("BT16-025", compiled);
+export { compiled };

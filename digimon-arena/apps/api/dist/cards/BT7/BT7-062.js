@@ -1,0 +1,91 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "OpponentsTurn",
+            actions: [
+                {
+                    kind: "Aura",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    effect: {
+                        kind: "keyword",
+                        keyword: {
+                            keyword: "Blocker",
+                            raw: "＜Blocker＞",
+                        },
+                    },
+                    while: {
+                        kind: "anyOf",
+                        conditions: [
+                            {
+                                kind: "youHave",
+                                filter: {
+                                    zone: "battleArea",
+                                    controllerDefault: "mine",
+                                    excludeSelf: true,
+                                    kind: ["Digimon"],
+                                    nameOrTrait: [
+                                        {
+                                            tokens: ["X-Antibody"],
+                                            match: "trait",
+                                        },
+                                    ],
+                                },
+                                raw: "you have another Digimon in play with [X-Antibody] in its traits",
+                            },
+                            {
+                                kind: "selfDigivolutionStackHasTrait",
+                                filter: {
+                                    nameOrTrait: [
+                                        {
+                                            tokens: ["X-Antibody"],
+                                            match: "trait",
+                                        },
+                                    ],
+                                },
+                                raw: "a card with [X-Antibody] in its traits is in this Digimon's digivolution cards",
+                            },
+                        ],
+                        raw: "you have another Digimon in play with [X-Antibody] in its traits, or a card with [X-Antibody] in its traits is in this Digimon's digivolution cards",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "Aura",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    effect: {
+                        kind: "modifyDP",
+                        amount: 1000,
+                    },
+                    while: {
+                        kind: "selfHasTrait",
+                        filter: {
+                            nameOrTrait: [{ tokens: ["X-Antibody"], match: "trait" }],
+                        },
+                        raw: "this Digimon has [X-Antibody] in its traits",
+                    },
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT7-062", compiled);

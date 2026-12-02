@@ -1,0 +1,30 @@
+{
+  "name": "Digimon Arena",
+  "short_name": "Digi Arena",
+  "id": "/games/digimon-arena/",
+  "start_url": "/games/digimon-arena/",
+  "scope": "/games/digimon-arena/",
+  "display": "standalone",
+  "background_color": "#061425",
+  "theme_color": "#061425",
+  "icons": [
+    {
+      "src": "/games/digimon-arena/branding/digimon-arena-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/games/digimon-arena/branding/digimon-arena-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/games/digimon-arena/branding/digimon-arena-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

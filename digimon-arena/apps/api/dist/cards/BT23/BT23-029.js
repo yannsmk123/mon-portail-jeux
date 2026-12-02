@@ -1,0 +1,89 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [],
+            keywords: [
+                {
+                    keyword: "Alliance",
+                    raw: "＜Alliance＞",
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenPlayed",
+                    sourceFilter: {
+                        controller: "mine",
+                        nameOrTrait: [
+                            {
+                                tokens: ["Beast", "Beastkin", "CS"],
+                                match: "trait",
+                            },
+                        ],
+                    },
+                    actions: [
+                        {
+                            kind: "Restrict",
+                            target: {
+                                filter: {
+                                    controller: "opponent",
+                                    kind: ["Digimon"],
+                                },
+                                count: 1,
+                            },
+                            restriction: "cannotActivateWhenDigivolving",
+                            duration: "untilOpponentTurnEnd",
+                        },
+                    ],
+                    raw: "When any of your cards with the [Beast], [Beastkin] or [CS] trait are played, until your opponent's turn ends, 1 of their Digimon can't activate [When Digivolving] effects",
+                },
+            ],
+            frequency: "OncePerTurn",
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenSuspended",
+                    sourceFilter: {
+                        controller: "mine",
+                        kind: ["Digimon"],
+                        excludeSelf: true,
+                    },
+                    actions: [
+                        {
+                            kind: "ModifyDP",
+                            target: { filter: { controller: "opponent", kind: ["Digimon"] }, count: 1 },
+                            amount: -4000,
+                            duration: "forTheTurn",
+                        },
+                    ],
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            namesExact: ["Turuiemon", "Wendigomon"],
+            cost: 3,
+            isAlternate: true,
+        },
+        {
+            level: 4,
+            traits: ["CS"],
+            cost: 3,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("BT23-029", compiled);

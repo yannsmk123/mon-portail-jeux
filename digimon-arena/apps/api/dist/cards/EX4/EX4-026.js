@@ -1,0 +1,78 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "GainKeyword",
+                    target: { filter: { controller: "mine", kind: ["Digimon"] }, count: 1 },
+                    keyword: { keyword: "Blocker" },
+                    duration: "untilOpponentTurnEnd",
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "GainKeyword",
+                    target: { filter: { controller: "mine", kind: ["Digimon"] }, count: 1 },
+                    keyword: { keyword: "Blocker" },
+                    duration: "untilOpponentTurnEnd",
+                },
+            ],
+        },
+        {
+            trigger: "Static",
+            actions: [
+                {
+                    kind: "GrantStatic",
+                    target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
+                    grant: "name",
+                    tokens: ["Kyubimon"],
+                },
+            ],
+        },
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenOptionUsed",
+                    fireCondition: {
+                        kind: "triggerOptionCostAtLeast",
+                        value: 2,
+                        raw: "when you use an Option card with a cost of 2 or more",
+                    },
+                    actions: [
+                        {
+                            kind: "ModifyDP",
+                            target: {
+                                filter: {
+                                    controller: "opponent",
+                                    kind: ["Digimon"],
+                                },
+                                count: 1,
+                            },
+                            amount: -2000,
+                            duration: "forTheTurn",
+                        },
+                    ],
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            namesExact: ["Renamon"],
+            cost: 2,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("EX4-026", compiled);

@@ -1,0 +1,67 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "Suspend",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                    scaling: {
+                        per: 1,
+                        filter: {
+                            zone: "battleArea",
+                            controller: "mine",
+                            kind: ["Tamer"],
+                            colors: ["Green"],
+                        },
+                        unit: "cards",
+                    },
+                    bindResultAs: "suspendedByMegaGargomon",
+                },
+                {
+                    kind: "Restrict",
+                    target: {
+                        filter: {
+                            boundRef: "suspendedByMegaGargomon",
+                        },
+                        count: "all",
+                    },
+                    restriction: "unsuspendDuringOwnUnsuspendPhase",
+                    duration: "untilOpponentNextUnsuspendPhase",
+                },
+            ],
+        },
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "Return",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            suspended: true,
+                            kind: ["Digimon"],
+                            dp: {
+                                op: "lte",
+                                relativeToSource: true,
+                            },
+                        },
+                        count: 1,
+                    },
+                    to: "hand",
+                },
+            ],
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("EX2-029", compiled);

@@ -1,0 +1,62 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "WhenAttacking",
+            isLinked: true,
+            actions: [
+                {
+                    kind: "Suspend",
+                    target: { filter: { controller: "opponent", kind: ["Digimon"] }, count: 2 },
+                    cost: {
+                        kind: "trash",
+                        target: {
+                            filter: { controller: "mine", kind: ["Digimon"], zone: "linked", isSelfRef: true },
+                            count: 1,
+                        },
+                        raw: "By trashing 1 of this Digimon's link cards",
+                    },
+                    optional: true,
+                    abortOnDecline: true,
+                },
+            ],
+        },
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenLinked",
+                    sourceFilter: { isSelfRef: true },
+                    actions: [
+                        {
+                            kind: "Suspend",
+                            target: {
+                                filter: {
+                                    controller: "opponent",
+                                    kind: ["Digimon"],
+                                },
+                                count: 1,
+                            },
+                            optional: true,
+                        },
+                    ],
+                },
+            ],
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 2,
+            traits: ["Appmon"],
+            cost: 0,
+            isAlternate: true,
+        },
+    ],
+    linkRequirement: [{ traits: ["Appmon"], cost: 1 }],
+};
+export { compiled };
+registerIrCard("EX10-016", compiled);
