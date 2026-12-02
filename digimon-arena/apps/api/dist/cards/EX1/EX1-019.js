@@ -1,0 +1,60 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "Unsuspend",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    condition: {
+                        kind: "selfDigivolutionStackHasTrait",
+                        filter: {
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Free"],
+                                    match: "trait",
+                                },
+                            ],
+                        },
+                        raw: "a Digimon card with [Free] in its traits is in this Digimon's digivolution cards",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "Aura",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    effect: {
+                        kind: "restriction",
+                        restriction: "cantBeBlocked",
+                    },
+                    while: {
+                        kind: "selfHasNameContaining",
+                        names: ["Imperialdramon"],
+                        raw: "this Digimon has [Imperialdramon] in its name",
+                    },
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("EX1-019", compiled);

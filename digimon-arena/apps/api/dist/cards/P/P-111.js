@@ -1,0 +1,95 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [],
+            keywords: [{ keyword: "Blocker", raw: "＜Blocker＞" }],
+        },
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                    amount: -3000,
+                    duration: "forTheTurn",
+                    scaling: {
+                        per: 1,
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                        },
+                        unit: "cards",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                    amount: -3000,
+                    duration: "forTheTurn",
+                    scaling: {
+                        per: 1,
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                        },
+                        unit: "cards",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenAttacking",
+                    sourceFilter: {
+                        excludeSelf: true,
+                        kind: ["Digimon"],
+                    },
+                    actions: [
+                        {
+                            kind: "PlayWithoutCost",
+                            target: {
+                                filter: {
+                                    controller: "mine",
+                                    kind: ["Digimon"],
+                                    colors: ["Yellow", "Black"],
+                                    levels: [3],
+                                },
+                                count: 1,
+                            },
+                            from: ["hand"],
+                            payCost: false,
+                            optional: true,
+                        },
+                    ],
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("P-111", compiled);

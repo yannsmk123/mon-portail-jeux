@@ -1,0 +1,1 @@
+const e=[{id:"FI01",campaignId:"adventure-filme-de-1999",chapter:"Adventure, 1999 film",title:"Greymon vs. Parrotmon",playerDeckRefs:["WMD06"],opponentDeckRef:"WMD27",sourceUrl:"https://wikimon.net/Digimon_Adventure_%28Movie%29"}];export{e as adventureFilmeDe1999StoryBattles};

@@ -1,0 +1,149 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [
+                {
+                    kind: "Replacement",
+                    event: "wouldBePlayed",
+                    sourceFilter: {
+                        isSelfRef: true,
+                    },
+                    actions: [
+                        {
+                            kind: "Replacement",
+                            event: "wouldBePlayed",
+                            mode: "reduceCost",
+                            amount: 5,
+                            raw: "reduce the cost by 5",
+                            condition: {
+                                kind: "totalDigimonGte",
+                                filter: { suspended: true, kind: ["Digimon"] },
+                                value: 2,
+                                raw: "there are 2 or more suspended Digimon",
+                            },
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    effectTextPart: "[On Play] [When Digivolving] You may suspend up to 2 Digimon.",
+                    kind: "Suspend",
+                    target: {
+                        filter: {
+                            controllerDefault: "any",
+                            kind: ["Digimon"],
+                        },
+                        count: 2,
+                        upTo: true,
+                    },
+                    optional: true,
+                },
+                {
+                    kind: "Restrict",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            trait: ["Vegetation", "TS"],
+                            suspended: true,
+                        },
+                        count: "all",
+                    },
+                    restriction: "beAffected",
+                    fromSourceKind: ["Digimon"],
+                    byOpponentEffectsOnly: true,
+                    whileMatchesTargetFilter: true,
+                    duration: "untilOpponentTurnEnd",
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    effectTextPart: "[On Play] [When Digivolving] You may suspend up to 2 Digimon.",
+                    kind: "Suspend",
+                    target: {
+                        filter: {
+                            controllerDefault: "any",
+                            kind: ["Digimon"],
+                        },
+                        count: 2,
+                        upTo: true,
+                    },
+                    optional: true,
+                },
+                {
+                    kind: "Restrict",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            trait: ["Vegetation", "TS"],
+                            suspended: true,
+                        },
+                        count: "all",
+                    },
+                    restriction: "beAffected",
+                    fromSourceKind: ["Digimon"],
+                    byOpponentEffectsOnly: true,
+                    whileMatchesTargetFilter: true,
+                    duration: "untilOpponentTurnEnd",
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenSuspended",
+                    sourceFilter: { controllerDefault: "any", kind: ["Digimon"] },
+                    actions: [
+                        {
+                            kind: "ModifyDP",
+                            target: {
+                                filter: {
+                                    controller: "opponent",
+                                    kind: ["Digimon"],
+                                },
+                                count: 1,
+                            },
+                            amount: -3000,
+                            duration: "untilOpponentTurnEnd",
+                            scaling: {
+                                per: 1,
+                                filter: {
+                                    controllerDefault: "any",
+                                    suspended: true,
+                                    kind: ["Digimon"],
+                                },
+                                unit: "cards",
+                            },
+                        },
+                    ],
+                },
+            ],
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        { level: 5, colors: ["Green"], cost: 4, isAlternate: false },
+        { level: 5, colors: ["Yellow"], cost: 4, isAlternate: false },
+        {
+            level: 5,
+            traits: ["Vegetation", "TS"],
+            cost: 3,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("BT25-059", compiled);

@@ -1,0 +1,26 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                    amount: -1000,
+                    duration: "forTheTurn",
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT8-037", compiled);

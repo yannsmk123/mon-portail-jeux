@@ -1,0 +1,64 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "GrantStatic",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    grant: "immuneToOpponentDigimonEffects",
+                    duration: "untilOpponentTurnEnd",
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "GrantStatic",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    grant: "immuneToOpponentDigimonEffects",
+                    duration: "untilOpponentTurnEnd",
+                },
+            ],
+        },
+        {
+            trigger: "EndOfOpponentsTurn",
+            actions: [
+                {
+                    kind: "Attack",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                    optional: true,
+                    attackTargetScope: "any",
+                },
+            ],
+        },
+        {
+            trigger: "Static",
+            actions: [],
+            keywords: [{ keyword: "Blocker", raw: "＜Blocker＞" }],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT13-077", compiled);

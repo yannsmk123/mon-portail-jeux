@@ -1,0 +1,106 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [
+                {
+                    kind: "WaiveColorRequirement",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    condition: {
+                        kind: "noFaceUpSecurity",
+                        raw: "you have no face-up security cards",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["DM"],
+                                    match: "trait",
+                                },
+                            ],
+                        },
+                        count: "all",
+                    },
+                    amount: 1000,
+                    duration: "permanent",
+                    scaling: {
+                        per: 1,
+                        filter: {
+                            controller: "mine",
+                            faceDown: true,
+                        },
+                        unit: "targetFaceDownDigivolutionCards",
+                    },
+                },
+            ],
+            isSecurity: true,
+        },
+        {
+            trigger: "Main",
+            actions: [
+                {
+                    effectTextPart: "[Main] Add your bottom security card to the hand.",
+                    kind: "SecurityManipulation",
+                    op: "toHand",
+                    controller: "mine",
+                    amount: 1,
+                    toTop: false,
+                },
+                {
+                    effectTextPart: "Then, place this card face up as the bottom security card.",
+                    kind: "SecurityManipulation",
+                    op: "placeAsSecurity",
+                    controller: "mine",
+                    toTop: false,
+                    faceUp: true,
+                },
+            ],
+        },
+        {
+            trigger: "Security",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            playCostLte: 5,
+                            nameOrTrait: [
+                                {
+                                    tokens: ["DM"],
+                                    match: "trait",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    from: ["hand", "trash"],
+                    payCost: false,
+                    optional: true,
+                },
+            ],
+            isSecurity: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("EX9-072", compiled);
+export default compiled;

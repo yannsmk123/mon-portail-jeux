@@ -1,0 +1,152 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "Security",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    payCost: false,
+                },
+            ],
+            isSecurity: true,
+        },
+        {
+            trigger: "StartOfYourMainPhase",
+            actions: [
+                {
+                    kind: "GainMemory",
+                    amount: 1,
+                    condition: {
+                        kind: "youHave",
+                        filter: {
+                            controllerDefault: "mine",
+                            kind: ["Digimon"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Pulsemon"],
+                                    match: "text",
+                                },
+                            ],
+                        },
+                        raw: "you have a Digimon with [Pulsemon] in its text",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "Main",
+            actions: [
+                {
+                    kind: "MindLink",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Pulsemon"],
+                                    match: "text",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                },
+            ],
+            keywords: [
+                {
+                    keyword: "Mind Link",
+                    raw: "＜Mind Link＞",
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "Aura",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    effect: {
+                        kind: "keyword",
+                        keyword: {
+                            keyword: "Blocker",
+                            raw: "＜Blocker＞",
+                        },
+                    },
+                    while: {
+                        kind: "selfTopHasText",
+                        filter: { nameOrTrait: [{ tokens: ["Pulsemon"], match: "text" }] },
+                        raw: "this Digimon has [Pulsemon] in its text",
+                    },
+                },
+                {
+                    kind: "Aura",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    effect: {
+                        kind: "keyword",
+                        keyword: {
+                            keyword: "Barrier",
+                            raw: "＜Barrier＞",
+                        },
+                    },
+                    while: {
+                        kind: "selfTopHasText",
+                        filter: { nameOrTrait: [{ tokens: ["Pulsemon"], match: "text" }] },
+                        raw: "this Digimon has [Pulsemon] in its text",
+                    },
+                },
+            ],
+            isInherited: true,
+        },
+        {
+            trigger: "EndOfAllTurns",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            hostFilter: {
+                                isSelfRef: true,
+                            },
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Leon Alexander"],
+                                    match: "nameExact",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    from: ["digivolutionCards"],
+                    payCost: false,
+                    optional: true,
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT17-086", compiled);

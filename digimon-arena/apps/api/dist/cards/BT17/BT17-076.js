@@ -1,0 +1,142 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            levelComparison: {
+                                op: "lte",
+                                value: 5,
+                            },
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Eosmon"],
+                                    match: "nameExact",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    from: ["hand"],
+                    payCost: false,
+                    optional: true,
+                },
+            ],
+            frequency: "OncePerTurn",
+            sharedUseKey: "ir-shared-0",
+        },
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            levelComparison: {
+                                op: "lte",
+                                value: 5,
+                            },
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Eosmon"],
+                                    match: "nameExact",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    from: ["hand"],
+                    payCost: false,
+                    optional: true,
+                },
+            ],
+            frequency: "OncePerTurn",
+            sharedUseKey: "ir-shared-0",
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenPlayed",
+                    sourceFilter: {
+                        controller: "mine",
+                        nameOrTrait: [
+                            {
+                                tokens: ["Eosmon"],
+                                match: "nameExact",
+                            },
+                        ],
+                    },
+                    actions: [
+                        {
+                            kind: "SelectBind",
+                            target: { sourceRef: "triggerSubject", filter: {}, count: 1, bindAs: "playedEosmon" },
+                        },
+                        {
+                            kind: "Delete",
+                            target: {
+                                filter: {
+                                    controller: "opponent",
+                                    kind: ["Digimon"],
+                                    relativeTo: { attr: "dp", op: "lte", selectionRef: "playedEosmon" },
+                                },
+                                count: 1,
+                            },
+                        },
+                    ],
+                },
+            ],
+            frequency: "OncePerTurn",
+        },
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "Aura",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Eosmon"],
+                                    match: "nameExact",
+                                },
+                            ],
+                        },
+                        count: "all",
+                    },
+                    effect: {
+                        kind: "modifyDP",
+                        amount: 1000,
+                    },
+                    scaling: {
+                        per: 1,
+                        filter: {
+                            controller: "any",
+                            kind: ["Tamer"],
+                        },
+                        unit: "cards",
+                    },
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 5,
+            namesExact: ["Eosmon"],
+            cost: 4,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("BT17-076", compiled);

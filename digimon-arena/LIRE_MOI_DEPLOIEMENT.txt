@@ -1,0 +1,103 @@
+DIGIMON ARENA V30 — GITHUB / RENDER FREE / IMAGES EN LIGNE
+======================================================
+
+Ce dossier est généré par PREPARER_GITHUB_RENDER_V30.bat à partir du jeu complet.
+Ne PAS envoyer ce dossier dans l'outil d'ajout de ZIP du portail (limite 20 Mo).
+Le moteur, l'IA et les interfaces PC/tactile sont ceux installés sur ton PC.
+Le portage iPad autonome V28 et la passerelle Windows V29 ne sont pas requis.
+Les sources originales, données joueur et lanceurs habituels restent en place.
+La compilation API/shared rafraîchit leurs dossiers dist habituels.
+
+1. PRÉPARATION SUR WINDOWS
+   - Ferme Digimon Arena.
+   - Décompresse le correctif V30 dans le vrai dossier contenant package.json,
+     apps/api, apps/web et packages/shared. Ne pas utiliser l'export de 29 Mo.
+   - Lance PREPARER_GITHUB_RENDER_V30.bat avec le Node.js 26 du jeu.
+   - Internet peut être requis pour installer des dépendances manquantes.
+   - Attends le message TERMINE et un code de sortie 0. Le dossier
+     Digimon_Arena_GitHub_V30_[date] est créé À CÔTÉ du jeu, pas à l'intérieur.
+   - RAPPORT_TAILLE_V30.json donne le poids réel, le nombre de fichiers et les
+     20 fichiers les plus lourds. Si erreur, ne pas publier le résultat partiel.
+   - Vérifie le contenu (aucun secret ou média personnel) avant de le publier.
+
+2. AJOUT AU GITHUB EXISTANT
+   - Fais une sauvegarde/commit du portail actuel avant tout changement.
+   - Copie uniquement le dossier digimon-arena généré À LA RACINE de ton
+     dépôt mon-portail-jeux, à côté de public/, uploads/, server.js.
+   - Ne remplace PAS server.js, render.yaml, package.json ni les autres jeux.
+   - Utilise GitHub Desktop (ou git) pour ajouter et committer le dossier.
+     Il contient les fichiers compilés et les manifests de dépendances, pas
+     node_modules. Le dossier peut dépasser 25 Mo et contenir beaucoup de petits
+     fichiers : éviter l'envoi via l'interface Web GitHub ou le ZIP du portail.
+   - Conserve le dépôt privé et vérifie tes droits d'utilisation des contenus.
+
+3. RENDER : SERVICE DIGIMON DÉDIÉ, DANS LE MÊME DÉPÔT GITHUB
+   - Ne modifie pas le service mon-portail-jeux actuel.
+   - Dashboard Render > New > Web Service. Choisis le même dépôt GitHub.
+   - Name : digimon-arena (ou un nom libre).
+   - Runtime : Node ; Plan : Free ; Branch : branche habituelle.
+   - Root Directory : digimon-arena
+   - Build Command : bash render-build.sh
+   - Start Command : node server.mjs
+   - Health Check Path : /render-health
+   - Environment : NODE_VERSION = version exacte contenue dans .node-version
+     (Node 26 du PC). SITE_ACCESS_CODE = un code privé fort, au moins 8 caractères,
+     idéalement une phrase aléatoire longue ; tu peux utiliser le même que ton
+     portail s'il satisfait ces critères. Ne le mets jamais sur GitHub.
+   - Render définit RENDER_EXTERNAL_URL et PORT ; pas de port à ouvrir.
+     ARENA_PUBLIC_URL peut remplacer RENDER_EXTERNAL_URL pour un domaine HTTPS.
+   - Pas de DATABASE_URL nécessaire pour le mode invité/solo prévu. Ne réutilise
+     pas la base des autres jeux sans en vérifier les migrations et l'isolation.
+     Les comptes, amis, historique serveur et certains modes avancés peuvent
+     nécessiter un PostgreSQL persistant distinct : non configuré par ce pack.
+   - Lance le déploiement, surveille les logs. Une fois Live, ouvre son URL HTTPS.
+     Connecte-toi avec le code et vérifie un duel. Ne publie pas le lien avant.
+
+4. AJOUT DE LA FICHE AU PORTAIL
+   - Dans le dossier généré, lance CREER_LIEN_PORTAIL.bat.
+   - Colle l'URL HTTPS exacte de Digimon (ex. https://nom-choisi.onrender.com).
+   - Copie le dossier uploads/digimon-arena généré dans uploads du dépôt portail.
+   - Commit + push. Ton chargeur HTML existant détecte la fiche au redéploiement.
+   - Le clic Jouer ouvre Digimon sur son propre service. Son accès est protégé
+     séparément par le code ; le cookie du portail n'est pas transmis entre hôtes.
+   - Le reste du portail ne change pas. Si tu veux modifier le titre/la couverture,
+     utilise l'administration existante du portail.
+
+5. IMAGES ET SAUVEGARDES
+   - Pas de data/card-images ni d'assets/card-images locaux dans le dossier publié.
+   - Le miroir en ligne existant est utilisé (aegis-digi.online/assets/card-images),
+     avec le fallback officiel déjà présent dans le code des cartes. Les images
+     IMG ordinaires vont directement vers le miroir ; les textures 3D/canvas
+     peuvent passer par un relais HTTPS même origine à débit/concurrence bornés.
+     Le relais ne reçoit aucune adresse externe arbitraire et ne stocke rien sur
+     disque. Les jetons et petites ressources locales restent incluses.
+   - Aucun nouvel effet de carte, aucune modification du moteur de règles.
+   - Les sauvegardes solo restent dans le stockage du navigateur, par origine.
+     Exporte depuis Paramètres sur PC, puis importe sur le nouveau site. Chaque
+     appareil a sa propre collection, ses crédits et ses decks tant qu'une vraie
+     synchronisation serveur n'a pas été développée. Sauvegarder régulièrement.
+   - Une API d'images indisponible peut donner des cartes sans illustration ;
+     cela ne change pas les données du catalogue. Ce mode exige Internet.
+
+6. LIMITES RENDER GRATUIT ET VALIDATION
+   - Deux services dans le même workspace partagent les 750 heures gratuites
+     mensuelles ; une suspension reste possible si le quota est épuisé. Mise
+     en veille après 15 minutes sans trafic et système de fichiers temporaire.
+   - Le moteur Digimon est séparé du portail pour isoler mémoire et routage.
+     Les autres jeux ne chargent donc pas l'IA Digimon dans leur processus.
+   - 512 Mo RAM et CPU limité : aucune garantie de tenir avec le vrai moteur.
+     Surveille la mémoire, les délais de l'IA, les erreurs OOM et les quotas
+     de trafic. Le code impose une limite de heap de 340 Mio au moteur, qui
+     n'est pas une limite de RAM totale (les workers et buffers s'ajoutent).
+   - Cette version est un préparateur de déploiement, pas un site déjà publié.
+     Les tests du kit sur serveurs simulés vérifient le filtrage, le routage,
+     la protection HTTP/WS, les ressources et la fiche HTML. Le vrai moteur
+     et la compilation Windows/Render doivent être testés sur ton projet.
+   - Checklist : chargement page, collection (standard/alternatives), zoom,
+     ouverture 3D booster, deck export image, duel IA complet, reconnexion,
+     mode portrait/paysage Safari iPad/iPhone, Chrome Android et bureau.
+     Vérifier aussi les quatre jeux du portail après ajout de la fiche.
+   - En cas d'erreur, récupère le texte du terminal Windows et les logs Render
+     (en masquant clés, codes et URL de bases de données). Ne publie pas de secrets.
+
+Sources : https://render.com/docs/free et https://render.com/docs/node-version

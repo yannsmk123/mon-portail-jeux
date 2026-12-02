@@ -1,0 +1,80 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenPlayed",
+                    sourceFilter: {
+                        controller: "mine",
+                        nameOrTrait: [{ tokens: ["Shuu Yulin"], match: "nameExact" }],
+                    },
+                    actions: [
+                        {
+                            kind: "Digivolve",
+                            target: {
+                                filter: {
+                                    isSelfRef: true,
+                                },
+                                count: 1,
+                                isSelf: true,
+                            },
+                            into: {
+                                controllerDefault: "mine",
+                                nameOrTrait: [{ tokens: ["Hisyaryumon"], match: "nameExact" }],
+                            },
+                            payCost: true,
+                            from: ["hand"],
+                            costOverride: 3,
+                            ignoreRequirements: true,
+                            optional: true,
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenSuspended",
+                    sourceFilter: { isSelfRef: true },
+                    actions: [
+                        {
+                            kind: "Suspend",
+                            target: {
+                                filter: {
+                                    controller: "opponent",
+                                    kind: ["Digimon", "Tamer"],
+                                    playCostLteTriggerSource: true,
+                                },
+                                count: 1,
+                            },
+                        },
+                    ],
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            namesExact: ["Kyokyomon"],
+            cost: 0,
+            isAlternate: true,
+        },
+        {
+            level: 2,
+            traits: ["DigiPolice", "SEEKERS"],
+            cost: 0,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("BT24-054", compiled);

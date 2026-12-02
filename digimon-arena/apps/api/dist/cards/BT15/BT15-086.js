@@ -1,0 +1,162 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "Security",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    payCost: false,
+                },
+            ],
+            isSecurity: true,
+        },
+        {
+            trigger: "StartOfYourMainPhase",
+            actions: [
+                {
+                    kind: "GainMemory",
+                    amount: 1,
+                    cost: {
+                        kind: "trash",
+                        target: {
+                            filter: {
+                                zone: "hand",
+                                controller: "mine",
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["Machine", "Cyborg", "SoC"],
+                                        match: "trait",
+                                    },
+                                ],
+                            },
+                            count: 1,
+                        },
+                        raw: "By trashing 1 card with the [Machine]/[Cyborg]/[SoC] trait in your hand",
+                    },
+                    optional: true,
+                    abortOnDecline: true,
+                },
+            ],
+        },
+        {
+            trigger: "Main",
+            actions: [
+                {
+                    kind: "MindLink",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Machine", "Cyborg", "SoC"],
+                                    match: "trait",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "Aura",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    effect: {
+                        kind: "keyword",
+                        keyword: {
+                            keyword: "Jamming",
+                            raw: "＜Jamming＞",
+                        },
+                    },
+                    while: {
+                        kind: "selfTopHasText",
+                        filter: {
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Machine", "Cyborg", "SoC"],
+                                    match: "trait",
+                                },
+                            ],
+                        },
+                        raw: "while this Digimon has the [Machine]/[Cyborg]/[SoC] trait",
+                    },
+                },
+                {
+                    kind: "Aura",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    effect: {
+                        kind: "keyword",
+                        keyword: {
+                            keyword: "Blocker",
+                            raw: "＜Blocker＞",
+                        },
+                    },
+                    while: {
+                        kind: "selfTopHasText",
+                        filter: {
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Machine", "Cyborg", "SoC"],
+                                    match: "trait",
+                                },
+                            ],
+                        },
+                        raw: "while this Digimon has the [Machine]/[Cyborg]/[SoC] trait",
+                    },
+                },
+            ],
+            isInherited: true,
+        },
+        {
+            trigger: "EndOfAllTurns",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Marvin Jackson"],
+                                    match: "nameExact",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    fromOwnDigivolutionStack: true,
+                    payCost: false,
+                    optional: true,
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT15-086", compiled);
+export { compiled };

@@ -1,0 +1,63 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [
+                {
+                    kind: "WaiveColorRequirement",
+                    target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
+                    color: "yellow",
+                },
+            ],
+        },
+        {
+            trigger: "Main",
+            actions: [
+                {
+                    kind: "RevealAdd",
+                    effectTextPart: "[Main] Reveal the top 3 cards of your deck. Add 1 red or yellow Digimon card among them to the hand. Return the rest to the bottom of deck.",
+                    revealCount: 3,
+                    add: [
+                        {
+                            filter: {
+                                controllerDefault: "mine",
+                                kind: ["Digimon"],
+                                colors: ["Red", "Yellow"],
+                            },
+                            count: 1,
+                            to: "hand",
+                        },
+                    ],
+                    rest: "deckBottom",
+                },
+                {
+                    kind: "PlaceInBattleAreaSelf",
+                    effectTextPart: "Then, place this card in the battle area.",
+                },
+            ],
+        },
+        {
+            trigger: "Main",
+            actions: [{ effectTextPart: "Gain 2 memory.", kind: "GainMemory", amount: 2 }],
+            keywords: [
+                {
+                    keyword: "Delay",
+                    raw: "＜Delay＞",
+                },
+            ],
+        },
+        {
+            trigger: "Security",
+            actions: [
+                {
+                    kind: "PlaceInBattleAreaSelf",
+                },
+            ],
+            isSecurity: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("LM-045", compiled);

@@ -1,0 +1,111 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [],
+            keywords: [
+                {
+                    keyword: "Blocker",
+                    raw: "＜Blocker＞",
+                },
+            ],
+        },
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "RevealAdd",
+                    revealCount: 4,
+                    add: [
+                        {
+                            filter: {
+                                controllerDefault: "mine",
+                                kind: ["Digimon"],
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["NSp"],
+                                        match: "trait",
+                                    },
+                                ],
+                            },
+                            count: "all",
+                            totalPlayCostBudget: 7,
+                            to: "play",
+                            optional: true,
+                        },
+                    ],
+                    rest: "deckBottom",
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "RevealAdd",
+                    revealCount: 4,
+                    add: [
+                        {
+                            filter: {
+                                controllerDefault: "mine",
+                                kind: ["Digimon"],
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["NSp"],
+                                        match: "trait",
+                                    },
+                                ],
+                            },
+                            count: "all",
+                            totalPlayCostBudget: 7,
+                            to: "play",
+                            optional: true,
+                        },
+                    ],
+                    rest: "deckBottom",
+                },
+            ],
+        },
+        {
+            trigger: "EndOfYourTurn",
+            actions: [
+                {
+                    kind: "DnaDigivolve",
+                    materials: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                        },
+                        count: 2,
+                    },
+                    into: {
+                        controllerDefault: "mine",
+                        kind: ["Digimon"],
+                        nameOrTrait: [
+                            {
+                                tokens: ["NSp"],
+                                match: "trait",
+                            },
+                        ],
+                        zone: "hand",
+                    },
+                    payCost: true,
+                    optional: true,
+                },
+            ],
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 5,
+            traits: ["NSp"],
+            cost: 3,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("EX7-047", compiled);

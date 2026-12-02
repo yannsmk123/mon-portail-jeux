@@ -1,0 +1,53 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const iceSnowTriggers = ["whenPlayed", "whenOneOfYoursDigivolves"].map((event) => ({
+    kind: "SubTrigger",
+    event,
+    sourceFilter: {
+        controller: "mine",
+        kind: ["Digimon"],
+        nameOrTrait: [{ tokens: ["Ice-Snow"], match: "trait" }],
+    },
+    actions: [
+        {
+            kind: "TrashDigivolution",
+            target: { filter: { controller: "opponent", kind: ["Digimon"], digivolutionCards: "hasAny" }, count: 1 },
+            amount: 1,
+            choose: true,
+            cost: {
+                kind: "suspend",
+                target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
+                raw: "by suspending this Tamer",
+            },
+            optional: true,
+            abortOnDecline: true,
+        },
+    ],
+}));
+export const compiled = {
+    effects: [
+        {
+            trigger: "StartOfYourMainPhase",
+            actions: [
+                {
+                    kind: "GainMemory",
+                    amount: 1,
+                    condition: { kind: "opponentHas", filter: { controllerDefault: "opponent", kind: ["Digimon"] } },
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [...iceSnowTriggers],
+        },
+        {
+            trigger: "Security",
+            isSecurity: true,
+            actions: [
+                { kind: "PlayWithoutCost", target: { filter: { isSelfRef: true }, count: 1, isSelf: true }, payCost: false },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("EX8-066", compiled);

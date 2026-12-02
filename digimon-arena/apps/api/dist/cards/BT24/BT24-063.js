@@ -1,0 +1,91 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [],
+            keywords: [
+                {
+                    keyword: "Collision",
+                    raw: "＜Collision＞",
+                },
+            ],
+        },
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "RevealAdd",
+                    revealCount: 3,
+                    add: [
+                        {
+                            filter: {
+                                controllerDefault: "mine",
+                                playCostLte: 5,
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["Machine", "Cyborg", "TS"],
+                                        match: "trait",
+                                    },
+                                ],
+                            },
+                            count: 1,
+                            to: "play",
+                            optional: true,
+                        },
+                    ],
+                    rest: "deckTopOrBottom",
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "RevealAdd",
+                    revealCount: 3,
+                    add: [
+                        {
+                            filter: {
+                                controllerDefault: "mine",
+                                playCostLte: 5,
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["Machine", "Cyborg", "TS"],
+                                        match: "trait",
+                                    },
+                                ],
+                            },
+                            count: 1,
+                            to: "play",
+                            optional: true,
+                        },
+                    ],
+                    rest: "deckTopOrBottom",
+                },
+            ],
+        },
+        {
+            trigger: "Static",
+            actions: [],
+            isInherited: true,
+            keywords: [
+                {
+                    keyword: "Collision",
+                    raw: "＜Collision＞",
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 4,
+            traits: ["TS"],
+            cost: 3,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("BT24-063", compiled);

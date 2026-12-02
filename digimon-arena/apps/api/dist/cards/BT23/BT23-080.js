@@ -1,0 +1,93 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "StartOfYourMainPhase",
+            actions: [
+                {
+                    kind: "GainMemory",
+                    amount: 1,
+                    condition: {
+                        kind: "opponentHas",
+                        filter: {
+                            controllerDefault: "opponent",
+                            kind: ["Digimon"],
+                            zone: "battleArea",
+                        },
+                        raw: "your opponent has a Digimon",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "Replacement",
+                    event: "wouldBeDeleted",
+                    sourceFilter: {
+                        controller: "mine",
+                        kind: ["Digimon"],
+                        zone: "battleArea",
+                        nameOrTrait: [
+                            {
+                                tokens: ["CS"],
+                                match: "trait",
+                            },
+                        ],
+                    },
+                    actions: [
+                        {
+                            kind: "SecurityManipulation",
+                            op: "placeAsSecurity",
+                            controller: "mine",
+                            source: {
+                                filter: {
+                                    controllerDefault: "mine",
+                                    kind: ["Digimon"],
+                                },
+                                count: 1,
+                                sourceRef: "triggerSubject",
+                            },
+                            toTop: true,
+                            cost: {
+                                kind: "return",
+                                target: {
+                                    filter: {
+                                        isSelfRef: true,
+                                    },
+                                    count: 1,
+                                    isSelf: true,
+                                },
+                                to: "deckBottom",
+                                raw: "by returning this Tamer to the bottom of the deck",
+                            },
+                            optional: true,
+                            abortOnDecline: true,
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "Security",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    payCost: false,
+                },
+            ],
+            isSecurity: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT23-080", compiled);

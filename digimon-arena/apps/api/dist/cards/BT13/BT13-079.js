@@ -1,0 +1,51 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "GainKeyword",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            colors: ["Purple"],
+                        },
+                        count: 1,
+                    },
+                    keyword: {
+                        keyword: "Retaliation",
+                        raw: "＜Retaliation＞",
+                    },
+                    duration: "untilOpponentTurnEnd",
+                },
+            ],
+        },
+        {
+            trigger: "OnDeletion",
+            actions: [
+                {
+                    kind: "Trash",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            zone: "hand",
+                        },
+                        count: 1,
+                    },
+                    chooser: "opponent",
+                    condition: {
+                        kind: "not",
+                        condition: { kind: "triggerRemovalCause", removalCause: "byBattle" },
+                        raw: "deleted outside of a battle",
+                    },
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT13-079", compiled);

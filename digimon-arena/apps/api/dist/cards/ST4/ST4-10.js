@@ -1,0 +1,32 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "RevealAdd",
+                    revealCount: 5,
+                    add: [
+                        {
+                            filter: {
+                                controllerDefault: "mine",
+                                kind: ["Digimon"],
+                                levelComparison: {
+                                    op: "gte",
+                                    value: 6,
+                                },
+                            },
+                            count: 1,
+                            to: "hand",
+                        },
+                    ],
+                    rest: "deckBottom",
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("ST4-10", compiled);

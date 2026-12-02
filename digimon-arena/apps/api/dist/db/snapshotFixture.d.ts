@@ -1,0 +1,27 @@
+import type { Pool } from "pg";
+/**
+ * Test-only memoization for expensive database fixtures.
+ *
+ * Tournament suites build their arrangements by driving the real stores: registering a field,
+ * playing Swiss rounds, writing ledgers. That costs hundreds of milliseconds to several seconds per
+ * test, and neighbouring tests in the same file almost always want the *same* arrangement — they
+ * differ in what they then do to it, not in how it was reached.
+ *
+ * pg-mem can snapshot a whole database and restore it in well under a millisecond, so an
+ * arrangement is worth building once per distinct shape and restoring for every test that wants it.
+ * Each call to this factory owns its own cache, so one test file's fixtures never reach another's
+ * even though `isolate: false` keeps the module graph alive across files.
+ *
+ * The value the builder returns (stores, ids, even a listening express server) is handed back
+ * unchanged on a restore. That is sound because the stores are stateless wrappers over the pool —
+ * `AccountStore`'s only instance state is its memoized migration promise, and the snapshot carries
+ * the migrated schema — and because the restored rows carry the same ids the builder saw.
+ *
+ * The limit is in-memory state that never reached the database: it survives a restore, because a
+ * restore only rewinds rows. `routes.profile.test.ts` is the worked example — its nickname rate
+ * limiter keeps token buckets inside the express app, so sharing one app across tests would let an
+ * earlier test spend a later one's tokens. A fixture holding state like that has to build per test
+ * (as that file does) or reset it itself.
+ */
+export declare function snapshotFixtures<T>(): (key: string, build: (pool: Pool) => Promise<T>) => Promise<T>;
+//# sourceMappingURL=snapshotFixture.d.ts.map

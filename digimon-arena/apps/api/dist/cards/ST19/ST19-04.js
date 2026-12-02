@@ -1,0 +1,48 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "Draw",
+                    controller: "mine",
+                    amount: 2,
+                    cost: {
+                        kind: "trash",
+                        target: {
+                            filter: {
+                                zone: "hand",
+                                controller: "mine",
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["Puppet"],
+                                        match: "trait",
+                                    },
+                                ],
+                            },
+                            count: 1,
+                        },
+                        raw: "By trashing 1 card with the [Puppet] trait in your hand",
+                    },
+                    optional: true,
+                    abortOnDecline: true,
+                },
+            ],
+        },
+        {
+            trigger: "Static",
+            actions: [],
+            isInherited: true,
+            keywords: [
+                {
+                    keyword: "Reboot",
+                    raw: "＜Reboot＞",
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("ST19-04", compiled);

@@ -1,0 +1,30 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "TrashDigivolution",
+                    target: { filter: { controller: "opponent", kind: ["Digimon"] }, count: 1 },
+                    amount: 1,
+                    fromTop: false,
+                },
+                {
+                    kind: "Draw",
+                    controller: "mine",
+                    amount: 1,
+                    condition: { kind: "ifThisEffectActed" },
+                },
+                {
+                    kind: "GainMemory",
+                    amount: 1,
+                    condition: { kind: "ifThisEffectActed" },
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT4-034", compiled);

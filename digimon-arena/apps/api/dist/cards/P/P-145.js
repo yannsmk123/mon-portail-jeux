@@ -1,0 +1,88 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "Delete",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                            levelComparison: {
+                                op: "lte",
+                                value: 4,
+                            },
+                        },
+                        count: 1,
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "Delete",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                            levelComparison: {
+                                op: "lte",
+                                value: 4,
+                            },
+                        },
+                        count: 1,
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "OnDeletion",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            levels: [6],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Myotismon"],
+                                    match: "name",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    from: ["trash"],
+                    payCost: false,
+                    condition: {
+                        kind: "selfDigivolutionStackHasTrait",
+                        filter: {
+                            or: [
+                                { nameOrTrait: [{ tokens: ["Myotismon"], match: "nameExact" }] },
+                                { nameOrTrait: [{ tokens: ["X Antibody"], match: "nameExact" }] },
+                            ],
+                        },
+                        raw: "[Myotismon]/[X Antibody] is in this Digimon's digivolution cards",
+                    },
+                    optional: true,
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            namesExact: ["Myotismon"],
+            cost: 0,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("P-145", compiled);

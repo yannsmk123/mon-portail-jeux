@@ -1,0 +1,75 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "Main",
+            actions: [
+                {
+                    kind: "Return",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                            levelComparison: {
+                                op: "lte",
+                                value: 4,
+                            },
+                        },
+                        count: 1,
+                    },
+                    cost: {
+                        kind: "trash",
+                        target: {
+                            filter: {
+                                isSelfRef: true,
+                                zone: "digivolutionCards",
+                            },
+                            count: 2,
+                        },
+                        raw: "＜Digi-Burst 2＞",
+                    },
+                    to: "hand",
+                },
+            ],
+            keywords: [
+                {
+                    keyword: "DigiBurst",
+                    amount: 2,
+                    raw: "＜Digi-Burst 2＞",
+                },
+            ],
+        },
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "Aura",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    effect: {
+                        kind: "modifyDP",
+                        amount: 2000,
+                    },
+                    while: {
+                        kind: "youHave",
+                        filter: {
+                            zone: "battleArea",
+                            controllerDefault: "mine",
+                            kind: ["Tamer"],
+                        },
+                        raw: "you have a Tamer in play",
+                    },
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT4-032", compiled);

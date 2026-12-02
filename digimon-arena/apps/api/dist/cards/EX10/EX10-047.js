@@ -1,0 +1,64 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "DeleteByDPBudget",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: "all",
+                    },
+                    baseBudget: 6000,
+                    upTo: true,
+                    cost: {
+                        kind: "trash",
+                        target: {
+                            filter: {
+                                zone: "hand",
+                                controller: "mine",
+                            },
+                            count: 1,
+                        },
+                        raw: "By trashing 1 card in your hand",
+                    },
+                    optional: true,
+                    abortOnDecline: true,
+                },
+            ],
+        },
+        {
+            trigger: "OnDeletion",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Tamer"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Myotismon"],
+                                    match: "text",
+                                },
+                            ],
+                            excludeSameNameAsOwnTamers: true,
+                        },
+                        count: 1,
+                    },
+                    from: ["trash"],
+                    payCost: false,
+                    optional: true,
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("EX10-047", compiled);
+export { compiled };

@@ -1,0 +1,58 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "Replacement",
+                    event: "wouldDigivolve",
+                    sourceFilter: {
+                        isSelfRef: true,
+                    },
+                    into: {
+                        controllerDefault: "mine",
+                        kind: ["Digimon"],
+                        nameOrTrait: [
+                            {
+                                tokens: ["SW"],
+                                match: "trait",
+                            },
+                        ],
+                    },
+                    actions: [
+                        {
+                            kind: "Replacement",
+                            event: "wouldDigivolve",
+                            mode: "reduceCost",
+                            amount: 1,
+                            raw: "reduce the cost by 1",
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "Static",
+            actions: [],
+            isInherited: true,
+            keywords: [
+                {
+                    keyword: "Barrier",
+                    raw: "＜Barrier＞",
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 2,
+            traits: ["Shambala"],
+            cost: 0,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("EX12-039", compiled);

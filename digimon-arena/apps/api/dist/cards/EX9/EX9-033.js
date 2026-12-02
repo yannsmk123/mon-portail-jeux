@@ -1,0 +1,122 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "GainKeyword",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            or: [
+                                { isToken: true },
+                                {
+                                    kind: ["Digimon"],
+                                    nameOrTrait: [{ tokens: ["Puppet"], match: "trait" }],
+                                },
+                            ],
+                        },
+                        count: "all",
+                    },
+                    keyword: {
+                        keyword: "Alliance",
+                        raw: "＜Alliance＞",
+                    },
+                    duration: "permanent",
+                },
+                {
+                    kind: "GainKeyword",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            or: [
+                                { isToken: true },
+                                {
+                                    kind: ["Digimon"],
+                                    nameOrTrait: [{ tokens: ["Puppet"], match: "trait" }],
+                                },
+                            ],
+                        },
+                        count: "all",
+                    },
+                    keyword: {
+                        keyword: "Blocker",
+                        raw: "＜Blocker＞",
+                    },
+                    duration: "permanent",
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "onDeletionOf",
+                    raw: "[All Turns] [Once Per Turn] When other Digimon are deleted, delete 1 of your opponent's lowest level Digimon.",
+                    effectTextPart: "[All Turns] [Once Per Turn] When other Digimon are deleted, delete 1 of your opponent's lowest level Digimon.",
+                    sourceFilter: {
+                        controller: "any",
+                        excludeSelf: true,
+                        kind: ["Digimon"],
+                    },
+                    actions: [
+                        {
+                            kind: "Delete",
+                            target: {
+                                filter: {
+                                    controller: "opponent",
+                                    kind: ["Digimon"],
+                                    superlative: "lowestLevel",
+                                },
+                                count: 1,
+                            },
+                        },
+                    ],
+                },
+            ],
+            frequency: "OncePerTurn",
+        },
+        {
+            trigger: "EndOfYourTurn",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            levelComparison: {
+                                op: "lte",
+                                value: 4,
+                            },
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Puppet"],
+                                    match: "trait",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    from: ["trash"],
+                    payCost: false,
+                    optional: true,
+                },
+            ],
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 5,
+            traits: ["Puppet"],
+            cost: 3,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("EX9-033", compiled);

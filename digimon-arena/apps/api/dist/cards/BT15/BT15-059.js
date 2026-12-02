@@ -1,0 +1,96 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "DeDigivolve",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                    amount: 1,
+                    stopAtLevel: 3,
+                    cost: {
+                        kind: "place",
+                        target: {
+                            filter: {
+                                zone: "hand",
+                                controller: "mine",
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["Marvin Jackson"],
+                                        match: "name",
+                                    },
+                                ],
+                            },
+                            count: 1,
+                            from: ["hand"],
+                        },
+                        raw: "By placing 1 [Marvin Jackson] from your hand as this Digimon's bottom digivolution card",
+                        destination: "digivolutionStack",
+                        position: "bottom",
+                        host: "self",
+                    },
+                    optional: true,
+                    abortOnDecline: true,
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "DeDigivolve",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                    amount: 1,
+                    stopAtLevel: 3,
+                    cost: {
+                        kind: "place",
+                        target: {
+                            filter: {
+                                zone: "hand",
+                                controller: "mine",
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["Marvin Jackson"],
+                                        match: "name",
+                                    },
+                                ],
+                            },
+                            count: 1,
+                            from: ["hand"],
+                        },
+                        raw: "By placing 1 [Marvin Jackson] from your hand as this Digimon's bottom digivolution card",
+                        destination: "digivolutionStack",
+                        position: "bottom",
+                        host: "self",
+                    },
+                    optional: true,
+                    abortOnDecline: true,
+                },
+            ],
+        },
+        {
+            trigger: "Static",
+            actions: [],
+            isInherited: true,
+            keywords: [{ keyword: "Reboot", raw: "＜Reboot＞" }],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [{ level: 3, traits: ["SoC"], cost: 2, isAlternate: true }],
+};
+registerIrCard("BT15-059", compiled);
+export { compiled };

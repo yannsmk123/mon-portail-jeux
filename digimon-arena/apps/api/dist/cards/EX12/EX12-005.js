@@ -1,0 +1,72 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "Draw",
+                    controller: "mine",
+                    amount: 2,
+                    optional: true,
+                    abortOnDecline: true,
+                    cost: {
+                        kind: "trash",
+                        target: {
+                            filter: {
+                                zone: "hand",
+                                controller: "mine",
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["Greymon"],
+                                        match: "name",
+                                    },
+                                    {
+                                        tokens: ["VB"],
+                                        match: "trait",
+                                    },
+                                ],
+                            },
+                            count: 1,
+                        },
+                        raw: "By trashing 1 card with [Greymon] in its name or the [VB] trait from your hand",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    amount: 2000,
+                    duration: "permanent",
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            names: ["Koromon"],
+            cost: 0,
+            isAlternate: true,
+        },
+        {
+            level: 2,
+            traits: ["VB"],
+            cost: 0,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("EX12-005", compiled);

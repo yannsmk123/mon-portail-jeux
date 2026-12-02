@@ -1,0 +1,78 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "Return",
+                    target: {
+                        filter: {
+                            digivolutionCardsCompareToSource: "lte",
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                    to: "hand",
+                },
+            ],
+            frequency: "OncePerTurn",
+            sharedUseKey: "ir-shared-0",
+        },
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "Return",
+                    target: {
+                        filter: {
+                            digivolutionCardsCompareToSource: "lte",
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                    },
+                    to: "hand",
+                },
+            ],
+            frequency: "OncePerTurn",
+            sharedUseKey: "ir-shared-0",
+        },
+        {
+            trigger: "OpponentsTurn",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenOpponentAttacks",
+                    sourceFilter: { controller: "opponent", kind: ["Digimon"], digivolutionCardsCompareToSource: "lte" },
+                    raw: "[Opponent's Turn] When an opponent's Digimon attacks, if [Plesiomon]/[X Antibody] is in this Digimon's digivolution cards, gain 2 memory.",
+                    actions: [
+                        {
+                            kind: "GainMemory",
+                            amount: 2,
+                            condition: {
+                                kind: "selfHasInDigivolutionCards",
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["Plesiomon"],
+                                        match: "nameExact",
+                                    },
+                                    {
+                                        tokens: ["X Antibody"],
+                                        match: "nameExact",
+                                    },
+                                ],
+                                raw: "[Plesiomon]/[X Antibody] is in this Digimon's digivolution cards",
+                            },
+                        },
+                    ],
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT15-032", compiled);
+export { compiled };

@@ -1,0 +1,125 @@
+import { type CardDefinition, type CardInstance, type GameState, type Permanent, type Seat } from "@aegis/shared";
+/**
+ * The player-facing `linkCard` verb (subsystem: link; Comprehensive Rules §6-5-1-4
+ * "Linking a Card in the Hand or Battle Area", §10-1 "Link").
+ *
+ * §6-5-1-4 lists linking as one of the Main phase's ordinary turn-player actions: "1
+ * card from the hand or battle area is linked with 1 of your Digimon in the battle
+ * area." This module covers the HAND half only (a loose card in the actor's hand
+ * being linked onto their own battle-area Digimon) — linking a battle-area
+ * permanent's own top card is a separate, out-of-scope gap tracked by its own
+ * divergence test (`ch10-link.test.ts`, `removeLooseInstance` never scans a
+ * permanent's `topCard`).
+ *
+ * The link's actual mutation (moving the card into `Permanent.linked`, recomputing
+ * DP, firing `whenLinked`) is the existing `link` primitive
+ * (effects/primitives.ts) — already proven correct for a hand card
+ * (ch10-link.test.ts "10-1-1/10-1-3-2"). This module only adds the declaration-time
+ * legality gate (§10-1-3-1: "1 link requirement is chosen ... the player chooses 1
+ * of their Digimon that meets the requirement") and the cost payment
+ * (§10-1-3-2), then delegates the plug-in step to the primitive.
+ *
+ * Server-authoritative and platform-independent. `validateLinkCard` mutates nothing;
+ * `applyLinkCard` mutates only the passed schema instances plus whatever the
+ * injected `link` primitive mutates.
+ */
+export interface LinkCardIntent {
+    type: "linkCard";
+    /** The card to link: a hand instance, or the top card of one of the actor's other battle-area permanents. */
+    instanceId: string;
+    /** The actor's own battle-area Digimon to link it to. */
+    targetPermanentId: string;
+}
+/** Stable rejection reasons (subset of the API-CONTRACT intent-validation vocabulary). */
+export type LinkCardRejection = "not-your-turn" | "wrong-phase" | "decision-pending" | "game-over" | "no-such-player" | "card-not-in-zone" | "not-linkable" | "no-such-permanent" | "not-controller" | "illegal-target" | "link-requirement-unmet" | "insufficient-memory";
+/** Result of validating a linkCard intent without mutating anything. */
+export type LinkCardCheck = {
+    ok: false;
+    reason: LinkCardRejection;
+} | {
+    ok: true;
+    /** The card being linked (from hand or a battle-area top). */
+    instance: CardInstance;
+    /** The battle-area permanent the linked card currently tops, when linking from the field. */
+    sourcePermanent?: Permanent;
+    /** Static definition of the card being linked. */
+    definition: CardDefinition;
+    /** The battle-area Digimon receiving the link. */
+    permanent: Permanent;
+    /** The printed link cost to pay (§10-1-3-2). */
+    cost: number;
+};
+/**
+ * Injected side-effect dependencies. Mirrors the digivolve/breeding action
+ * modules: the memory gauge and the link primitive are each owned by a sibling
+ * subsystem, so this module reads/pays through the passed seams instead of
+ * duplicating their logic.
+ */
+export interface LinkCardDeps {
+    /** Max memory the active seat may spend right now (the shared memory gauge). */
+    maxAffordable(state: GameState, seat: Seat): number;
+    /** Spend `cost` memory for `seat` (moves the shared gauge). */
+    payMemory(state: GameState, seat: Seat, cost: number): void;
+    /**
+     * §10-1-3-1's "meets the requirement" test: whether `linkedCard`'s own printed
+     * `<Link>` category requirement (trait/name/text/level) is satisfied by the
+     * CURRENT identity of the Digimon it would link to. The engine binds this to
+     * its own `linkRequirementSatisfied` (the same predicate the §17-1-3-2-6/7 rule
+     * sweep re-checks after linking), so declaration-time legality and the ongoing
+     * rule check can never drift apart.
+     */
+    linkRequirementSatisfied(host: Permanent, linkedCard: CardInstance): boolean;
+    /** Largest currently available recipient reduction, used by declaration legality. */
+    linkCostReduction(targetPermanentId: string, cardTraits: readonly string[]): number;
+    /**
+     * Whether a battle-area permanent may leave the battle area to become a link card
+     * (§6-5-1-4 links "a card from the hand or battle area"). A "can't leave except by
+     * deletion" restriction on the source refuses the declaration.
+     */
+    canLeaveBattleArea?(permanentId: string): boolean;
+    /** Offer and consume the matching optional once-per-turn reduction at declaration. */
+    resolveLinkCostReduction(targetPermanentId: string, cardTraits: readonly string[]): Promise<number>;
+    /**
+     * Plug `instanceIds` into `targetPermanentId` (the existing Link primitive —
+     * effects/primitives.ts's `link`). Handles the actual state move, DP
+     * recomputation, and `whenLinked` SubTrigger firing.
+     */
+    link(targetPermanentId: string, instanceIds: string[]): Promise<CardInstance[]>;
+    /**
+     * Run the engine's state-based-action fixpoint (§17-1-2/§17-1-3 Rule Checks) after
+     * the link lands. This verb never gates on the link limit at declaration (CR §4-8-5:
+     * "When linking to a Digimon that has already reached the link limit, the same
+     * number of the existing link cards are trashed AT THE SAME TIME as the newly
+     * linked cards" — the link is allowed, not refused). A card-effect-driven link
+     * (interpreter.ts's `runLink`) reaches the same §17-1-3-2-5 sweep for free because
+     * it resolves inside a `runTiming` call, which always re-runs the fixpoint; this
+     * bare declaration verb has no such timing around it, so it must invoke the sweep
+     * itself or a player-declared link at the limit would never get trimmed.
+     */
+    ruleProcess(): Promise<void>;
+}
+/** What applyLinkCard produced (for the caller / tests / event log). */
+export interface LinkCardOutcome {
+    permanentId: string;
+    linkedInstanceIds: string[];
+    cost: number;
+}
+/**
+ * Validate a linkCard intent against current authoritative state. Pure: mutates
+ * nothing. Checks run in the API-CONTRACT order (seat/turn/phase -> open-decision
+ * -> legality), rejecting with a stable reason on the first failure.
+ */
+export declare function validateLinkCard(state: GameState, seat: Seat, intent: LinkCardIntent, deps: Pick<LinkCardDeps, "maxAffordable" | "linkRequirementSatisfied" | "linkCostReduction" | "canLeaveBattleArea">): LinkCardCheck;
+/**
+ * Apply a linkCard verb. Validates first (so it is safe to call directly), then
+ * pays the link cost (§10-1-3-2) and delegates the plug-in step (§10-1-3-3) to the
+ * injected `link` primitive.
+ */
+export declare function applyLinkCard(state: GameState, seat: Seat, intent: LinkCardIntent, deps: LinkCardDeps): Promise<{
+    ok: false;
+    reason: LinkCardRejection;
+} | {
+    ok: true;
+    outcome: LinkCardOutcome;
+}>;
+//# sourceMappingURL=link.d.ts.map

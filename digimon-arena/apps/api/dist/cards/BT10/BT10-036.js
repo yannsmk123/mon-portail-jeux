@@ -1,0 +1,65 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "Modal",
+                    choose: 1,
+                    options: [
+                        [
+                            {
+                                kind: "Return",
+                                target: {
+                                    filter: {
+                                        zone: "trash",
+                                        controller: "mine",
+                                        kind: ["Option"],
+                                        nameOrTrait: [
+                                            {
+                                                tokens: ["Plug-In"],
+                                                match: "name",
+                                            },
+                                        ],
+                                    },
+                                    count: 1,
+                                },
+                                to: "hand",
+                            },
+                        ],
+                        [
+                            {
+                                kind: "Draw",
+                                controller: "mine",
+                                amount: 2,
+                                cost: {
+                                    kind: "trash",
+                                    target: {
+                                        filter: {
+                                            zone: "hand",
+                                            controller: "mine",
+                                            kind: ["Option"],
+                                            nameOrTrait: [
+                                                {
+                                                    tokens: ["Plug-In"],
+                                                    match: "name",
+                                                },
+                                            ],
+                                        },
+                                        count: 1,
+                                    },
+                                    raw: "By trashing 1 Option card with [Plug-In] in its name in your hand",
+                                },
+                            },
+                        ],
+                    ],
+                    optional: true,
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT10-036", compiled);

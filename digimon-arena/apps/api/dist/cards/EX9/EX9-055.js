@@ -1,0 +1,143 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Abbadomon Core"],
+                                    match: "nameExact",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    from: ["hand", "trash"],
+                    payCost: false,
+                    requiresEmpty: "breedingArea",
+                    breeding: true,
+                    condition: {
+                        kind: "youHave",
+                        filter: {
+                            zone: ["trash", "digivolutionCards"],
+                            controller: "mine",
+                            kind: ["Digimon", "DigiEgg"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Negamon"],
+                                    match: "nameExact",
+                                },
+                            ],
+                        },
+                        count: 4,
+                    },
+                    optional: true,
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Abbadomon Core"],
+                                    match: "nameExact",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    from: ["hand", "trash"],
+                    payCost: false,
+                    requiresEmpty: "breedingArea",
+                    breeding: true,
+                    condition: {
+                        kind: "youHave",
+                        filter: {
+                            zone: ["trash", "digivolutionCards"],
+                            controller: "mine",
+                            kind: ["Digimon", "DigiEgg"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Negamon"],
+                                    match: "nameExact",
+                                },
+                            ],
+                        },
+                        count: 4,
+                    },
+                    optional: true,
+                },
+            ],
+        },
+        {
+            trigger: "EndOfAllTurns",
+            actions: [
+                {
+                    kind: "Delete",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                            levelComparison: {
+                                op: "eq",
+                                value: 0,
+                                scaling: {
+                                    per: 1,
+                                    unit: "namedCount",
+                                    countSource: "ex9055PlacedLevel",
+                                },
+                            },
+                        },
+                        count: 1,
+                    },
+                    cost: {
+                        kind: "place",
+                        target: {
+                            filter: {
+                                zone: "trash",
+                                controller: "mine",
+                                kind: ["Digimon"],
+                                levelComparison: {
+                                    op: "lte",
+                                    value: 6,
+                                },
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["Negamon"],
+                                        match: "text",
+                                    },
+                                ],
+                            },
+                            count: 1,
+                            from: ["trash"],
+                        },
+                        raw: "By placing 1 level 6 or lower Digimon card with [Negamon] in its text from your trash as this Digimon's top digivolution card",
+                        destination: "digivolutionStack",
+                        position: "top",
+                        host: "self",
+                        storeAs: "ex9055PlacedLevel",
+                    },
+                    optional: true,
+                    abortOnDecline: true,
+                },
+            ],
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    assemblyRequirement: [{ reduceCost: 6, materials: [{ namesExact: ["Negamon"], count: 4 }] }],
+};
+registerIrCard("EX9-055", compiled);

@@ -1,0 +1,78 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [],
+            keywords: [
+                {
+                    keyword: "Fortitude",
+                    raw: "＜Fortitude＞",
+                },
+            ],
+        },
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    effectTextPart: "[On Play] [When Digivolving] You may suspend 1 Digimon.",
+                    kind: "Suspend",
+                    target: { filter: { controllerDefault: "any", kind: ["Digimon"] }, count: 1 },
+                    optional: true,
+                },
+                {
+                    effectTextPart: "Then, if this Digimon is suspended, delete 1 of your opponent's Digimon with 8000 DP or less.",
+                    kind: "Delete",
+                    target: {
+                        filter: { controller: "opponent", kind: ["Digimon"], dp: { op: "lte", value: 8000 } },
+                        count: 1,
+                    },
+                    condition: { kind: "selfIsSuspended", raw: "if this Digimon is suspended" },
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    effectTextPart: "[On Play] [When Digivolving] You may suspend 1 Digimon.",
+                    kind: "Suspend",
+                    target: { filter: { controllerDefault: "any", kind: ["Digimon"] }, count: 1 },
+                    optional: true,
+                },
+                {
+                    effectTextPart: "Then, if this Digimon is suspended, delete 1 of your opponent's Digimon with 8000 DP or less.",
+                    kind: "Delete",
+                    target: {
+                        filter: { controller: "opponent", kind: ["Digimon"], dp: { op: "lte", value: 8000 } },
+                        count: 1,
+                    },
+                    condition: { kind: "selfIsSuspended", raw: "if this Digimon is suspended" },
+                },
+            ],
+        },
+        {
+            trigger: "Static",
+            actions: [],
+            isInherited: true,
+            keywords: [
+                {
+                    keyword: "SecurityAttack",
+                    amount: 1,
+                    raw: "＜Security Attack +1＞",
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 4,
+            traits: ["Dinosaur"],
+            cost: 3,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("EX8-014", compiled);

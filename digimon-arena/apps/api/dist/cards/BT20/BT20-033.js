@@ -1,0 +1,88 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "Restrict",
+                    target: { filter: { controller: "opponent", kind: ["Digimon"] }, count: 1 },
+                    restriction: "cannotActivateWhenDigivolving",
+                    duration: "untilOpponentTurnEnd",
+                },
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                        sameTarget: true,
+                    },
+                    amount: -3000,
+                    duration: "untilOpponentTurnEnd",
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "Restrict",
+                    target: { filter: { controller: "opponent", kind: ["Digimon"] }, count: 1 },
+                    restriction: "cannotActivateWhenDigivolving",
+                    duration: "untilOpponentTurnEnd",
+                },
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                        },
+                        count: 1,
+                        sameTarget: true,
+                    },
+                    amount: -3000,
+                    duration: "untilOpponentTurnEnd",
+                },
+            ],
+        },
+        {
+            trigger: "OpponentsTurn",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenOpponentAttacks",
+                    actions: [
+                        {
+                            kind: "RedirectAttack",
+                            target: {
+                                filter: {
+                                    isSelfRef: true,
+                                },
+                                count: 1,
+                                isSelf: true,
+                            },
+                            optional: true,
+                        },
+                    ],
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 4,
+            traits: ["ACCEL"],
+            cost: 3,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("BT20-033", compiled);

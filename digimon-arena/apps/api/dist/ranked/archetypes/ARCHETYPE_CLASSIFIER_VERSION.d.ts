@@ -1,0 +1,2 @@
+export declare const ARCHETYPE_CLASSIFIER_VERSION = 1;
+//# sourceMappingURL=ARCHETYPE_CLASSIFIER_VERSION.d.ts.map

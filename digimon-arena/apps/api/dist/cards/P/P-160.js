@@ -1,0 +1,87 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [],
+            keywords: [
+                {
+                    keyword: "Raid",
+                    raw: "＜Raid＞",
+                },
+            ],
+        },
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "Digivolve",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    into: {
+                        controllerDefault: "mine",
+                        kind: ["Digimon"],
+                        nameOrTrait: [
+                            {
+                                tokens: ["Tyrannomon"],
+                                match: "name",
+                            },
+                            {
+                                tokens: ["Dinosaur"],
+                                match: "trait",
+                            },
+                        ],
+                    },
+                    from: ["hand"],
+                    payCost: true,
+                    reduceCost: 1,
+                    optional: true,
+                    condition: {
+                        kind: "selfDigivolutionStackHasTrait",
+                        filter: {
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Tyrannomon"],
+                                    match: "name",
+                                },
+                                {
+                                    tokens: ["X Antibody"],
+                                    match: "nameExact",
+                                },
+                            ],
+                        },
+                        raw: "a card with [Tyrannomon] in its name or [X Antibody] is in this Digimon's digivolution cards",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "Static",
+            actions: [],
+            isInherited: true,
+            keywords: [
+                {
+                    keyword: "Piercing",
+                    raw: "＜Piercing＞",
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 4,
+            names: ["Tyrannomon"],
+            excludeTraits: ["X Antibody"],
+            cost: 0,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("P-160", compiled);

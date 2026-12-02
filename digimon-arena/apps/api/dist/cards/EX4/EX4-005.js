@@ -1,0 +1,57 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "StartOfYourMainPhase",
+            actions: [
+                {
+                    kind: "GainMemory",
+                    amount: 1,
+                    condition: {
+                        kind: "youHave",
+                        filter: {
+                            zone: "battleArea",
+                            controllerDefault: "mine",
+                            kind: ["Tamer"],
+                            colors: ["Red", "Yellow"],
+                        },
+                        raw: "you have a red or yellow Tamer in play",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenSuspended",
+                    sourceFilter: {
+                        controller: "mine",
+                        kind: ["Tamer"],
+                        colors: ["Red", "Yellow"],
+                    },
+                    actions: [
+                        {
+                            kind: "Draw",
+                            controller: "mine",
+                            amount: 1,
+                        },
+                    ],
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            names: ["Koromon"],
+            cost: 0,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("EX4-005", compiled);

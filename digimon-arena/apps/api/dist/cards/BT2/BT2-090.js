@@ -1,0 +1,57 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "StartOfYourTurn",
+            actions: [
+                {
+                    kind: "SetMemory",
+                    value: 3,
+                    condition: {
+                        kind: "memoryAtMost",
+                        value: 2,
+                        controller: "mine",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "Return",
+                    target: {
+                        filter: {
+                            zone: "trash",
+                            controller: "mine",
+                            kind: ["Digimon", "Option"],
+                            colors: ["Purple"],
+                        },
+                        count: 1,
+                    },
+                    to: "hand",
+                },
+            ],
+        },
+        {
+            trigger: "Security",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    payCost: false,
+                },
+            ],
+            isSecurity: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT2-090", compiled);

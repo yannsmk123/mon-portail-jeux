@@ -1,0 +1,133 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [
+                {
+                    kind: "Replacement",
+                    event: "wouldBePlayed",
+                    sourceFilter: {
+                        isSelfRef: true,
+                    },
+                    actions: [
+                        {
+                            kind: "Replacement",
+                            event: "wouldBePlayed",
+                            mode: "reduceCost",
+                            amount: 2,
+                            raw: "reduce the play cost by 2",
+                            cost: {
+                                kind: "deleteOwn",
+                                target: {
+                                    filter: {
+                                        controller: "mine",
+                                        kind: ["Digimon", "DigiEgg"],
+                                        zone: "breeding",
+                                        levels: [2],
+                                    },
+                                    count: 1,
+                                },
+                                raw: "by deleting 1 of your level 2 Digimon in the breeding area",
+                            },
+                            optional: true,
+                            abortOnDecline: true,
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    effectTextPart: "[On Play] ＜Draw 1＞.",
+                    kind: "Draw",
+                    controller: "mine",
+                    amount: 1,
+                },
+                {
+                    effectTextPart: "Then, trash 1 card in your hand.",
+                    kind: "Trash",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            zone: "hand",
+                        },
+                        count: 1,
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "Restrict",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    restriction: "digivolve",
+                    duration: "permanent",
+                },
+            ],
+        },
+        {
+            trigger: "OnDeletion",
+            actions: [
+                {
+                    kind: "CostGatedBlock",
+                    optional: true,
+                    abortOnDecline: true,
+                    cost: {
+                        kind: "return",
+                        target: {
+                            filter: {
+                                zone: "trash",
+                                controller: "mine",
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["Gizmon"],
+                                        match: "name",
+                                    },
+                                ],
+                            },
+                            count: 2,
+                        },
+                        raw: "By returning 2 cards with [Gizmon] in their names from your trash to the bottom of the deck in any order",
+                        to: "deckBottom",
+                        orderReturnedCards: true,
+                    },
+                    actions: [
+                        {
+                            kind: "PlayWithoutCost",
+                            target: {
+                                filter: {
+                                    controller: "mine",
+                                    kind: ["Digimon"],
+                                    nameOrTrait: [
+                                        {
+                                            tokens: ["Gizmon: AT"],
+                                            match: "nameExact",
+                                        },
+                                    ],
+                                },
+                                count: 1,
+                            },
+                            from: ["trash"],
+                            payCost: false,
+                            optional: true,
+                        },
+                    ],
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT13-080", compiled);

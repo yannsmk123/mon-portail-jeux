@@ -1,0 +1,66 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "whenPlayed",
+                    sourceFilter: {
+                        controller: "mine",
+                        kind: ["Digimon"],
+                        colors: ["Purple"],
+                    },
+                    actions: [
+                        {
+                            kind: "Digivolve",
+                            target: {
+                                filter: {
+                                    isSelfRef: true,
+                                },
+                                count: 1,
+                                isSelf: true,
+                            },
+                            into: {
+                                controllerDefault: "mine",
+                                kind: ["Digimon"],
+                                nameOrTrait: [
+                                    {
+                                        tokens: ["Free"],
+                                        match: "trait",
+                                    },
+                                ],
+                            },
+                            from: ["hand"],
+                            payCost: true,
+                            reduceCost: 1,
+                            optional: true,
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "YourTurn",
+            actions: [
+                {
+                    kind: "ModifyDP",
+                    target: {
+                        filter: {
+                            isSelfRef: true,
+                        },
+                        count: 1,
+                        isSelf: true,
+                    },
+                    amount: 2000,
+                    duration: "permanent",
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT20-009", compiled);

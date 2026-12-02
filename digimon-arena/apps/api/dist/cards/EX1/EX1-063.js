@@ -1,0 +1,44 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [],
+            keywords: [
+                {
+                    keyword: "Retaliation",
+                    raw: "＜Retaliation＞",
+                },
+            ],
+        },
+        {
+            trigger: "WhenAttacking",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            colors: ["Purple"],
+                            levelComparison: {
+                                op: "lte",
+                                value: 4,
+                            },
+                            effectTextContains: ["＜Retaliation＞", "<Retaliation>"],
+                        },
+                        count: 1,
+                    },
+                    from: ["trash"],
+                    payCost: false,
+                    suppressOnPlayEffects: true,
+                    optional: true,
+                },
+            ],
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("EX1-063", compiled);

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c1230">
+  <title>Setup | Arcade Studio — Digimon Arena</title>
+  <meta name="description" content="Arcade Studio : éditeur de personnages, decklists, adversaires et campagnes pour Digimon Arena. Création locale dans le navigateur.">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="logo"><span class="logo-mark">DA</span><div><strong>ARCADE STUDIO</strong><small>Setup · Éditeur web</small></div></div>
+      <div class="nav-label">SETUP · CRÉATION</div>
+      <nav id="navigation" aria-label="Menu principal"></nav>
+      <div class="sidebar-bottom"><div class="dot"></div><span id="server-status">Catalogue local en chargement…</span></div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar"><div><div class="eyebrow">DIGIMON ARENA / SETUP / ARCADE STUDIO</div><h1 id="page-title">Arcade Studio</h1></div><div class="top-actions"><span id="saved-status">Chargement…</span><button class="btn ghost" data-action="download-project">Exporter ma sauvegarde JSON</button></div></header>
+      <main id="view" aria-live="polite"><div class="loading">Chargement du studio…</div></main>
+    </div>
+  </div>
+  <input type="file" id="avatar-picker" accept="image/png,image/jpeg,image/webp" hidden>
+  <input type="file" id="deck-picker" accept=".txt,.json,.deck,text/plain,application/json" multiple hidden>
+  <input type="file" id="project-picker" accept=".json,application/json" hidden>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

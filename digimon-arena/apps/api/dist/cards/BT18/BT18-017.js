@@ -1,0 +1,109 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "OnPlay",
+            actions: [
+                {
+                    kind: "Delete",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                            superlative: "lowestDP",
+                        },
+                        count: "all",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "Delete",
+                    target: {
+                        filter: {
+                            controller: "opponent",
+                            kind: ["Digimon"],
+                            superlative: "lowestDP",
+                        },
+                        count: "all",
+                    },
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "Replacement",
+                    event: "wouldLeavePlay",
+                    sourceFilter: {
+                        isSelfRef: true,
+                    },
+                    actions: [
+                        {
+                            kind: "Modal",
+                            choose: 1,
+                            optional: true,
+                            options: [
+                                [
+                                    {
+                                        kind: "Return",
+                                        target: {
+                                            filter: {
+                                                controller: "mine",
+                                                zone: "digivolutionCards",
+                                                hostFilter: { isSelfRef: true },
+                                                kind: ["Digimon"],
+                                                levelComparison: { op: "lte", value: 4 },
+                                                colors: ["Red"],
+                                            },
+                                            count: 1,
+                                        },
+                                        to: "hand",
+                                        optional: true,
+                                    },
+                                ],
+                                [
+                                    {
+                                        kind: "PlayWithoutCost",
+                                        target: {
+                                            filter: {
+                                                levelComparison: { op: "lte", value: 4 },
+                                                colors: ["Red"],
+                                                kind: ["Digimon"],
+                                            },
+                                            count: 1,
+                                        },
+                                        fromOwnDigivolutionStack: true,
+                                        payCost: false,
+                                        optional: true,
+                                    },
+                                ],
+                            ],
+                        },
+                    ],
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digiXrosRequirement: [
+        {
+            materials: [
+                {
+                    names: ["Grumblemon"],
+                },
+                {
+                    names: ["Gigasmon"],
+                },
+            ],
+            count: 2,
+        },
+    ],
+};
+registerIrCard("BT18-017", compiled);
+export { compiled };

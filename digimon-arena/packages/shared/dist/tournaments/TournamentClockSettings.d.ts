@@ -1,0 +1,7 @@
+export type TournamentClockSettings = {
+    roundMinutes: number;
+    eliminationMinutes: number;
+    finalMinutes: number | null;
+    overtimeMinutes: number;
+};
+//# sourceMappingURL=TournamentClockSettings.d.ts.map

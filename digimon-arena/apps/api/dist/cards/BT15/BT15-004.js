@@ -1,0 +1,27 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+const compiled = {
+    effects: [
+        {
+            trigger: "EndOfYourTurn",
+            actions: [
+                {
+                    kind: "Attack",
+                    target: { filter: { isSelfRef: true }, count: 1, isSelf: true },
+                    attackTargetScope: "digimon",
+                    optional: true,
+                    drainTimingWindowDuringAttack: true,
+                    condition: {
+                        kind: "selfHasTrait",
+                        filter: { nameOrTrait: [{ tokens: ["Insectoid"], match: "trait" }] },
+                        raw: "this Digimon has the [Insectoid] trait",
+                    },
+                },
+            ],
+            isInherited: true,
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("BT15-004", compiled);
+export { compiled };

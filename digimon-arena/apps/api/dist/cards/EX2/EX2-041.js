@@ -1,0 +1,68 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [
+                {
+                    kind: "Replacement",
+                    event: "wouldBePlayed",
+                    sourceFilter: {
+                        isSelfRef: true,
+                    },
+                    actions: [
+                        {
+                            kind: "Replacement",
+                            event: "wouldBePlayed",
+                            mode: "reduceCost",
+                            amount: 2,
+                            condition: {
+                                kind: "youHave",
+                                filter: {
+                                    zone: "battleArea",
+                                    controllerDefault: "mine",
+                                    kind: ["Tamer"],
+                                    nameOrTrait: [
+                                        {
+                                            tokens: ["Alice McCoy"],
+                                            match: "name",
+                                        },
+                                    ],
+                                },
+                                raw: "if you have [Alice McCoy] in play",
+                            },
+                            raw: "reduce its play cost by 2 if you have [Alice McCoy] in play",
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "OnDeletion",
+            actions: [
+                {
+                    kind: "TrashTopDeck",
+                    controller: "mine",
+                    amount: 3,
+                },
+                {
+                    effectTextPart: "Then, return 1 purple Digimon card or 1 purple Tamer card from your trash to your hand.",
+                    kind: "Return",
+                    target: {
+                        filter: {
+                            zone: "trash",
+                            controller: "mine",
+                            kind: ["Digimon", "Tamer"],
+                            colors: ["Purple"],
+                        },
+                        count: 1,
+                    },
+                    to: "hand",
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+};
+registerIrCard("EX2-041", compiled);

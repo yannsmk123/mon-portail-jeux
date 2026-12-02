@@ -1,0 +1,144 @@
+import { isTamer, lookupDefinition } from "../cards/cardData.js";
+import { isDigivolutionTrashEvent } from "#api/engine/gameEngine/isDigivolutionTrashEvent";
+const EVENTS_WITH_OCCURRENCE_IDENTITY = new Set([
+    "whenLinked",
+    "whenAnyDigivolves",
+    "whenOneOfYoursDigivolves",
+    "whenHandTrashed",
+    "whenTrashedFromHand",
+    "whenOptionUsed",
+]);
+const ATTACK_DECLARATION_EVENTS = new Set(["whenAttacking", "whenOpponentAttacks"]);
+/**
+ * A watcher's identity ACROSS continuous recomputes. Every recompute clears the continuous
+ * subscriptions and re-installs them, so `sub.id` is stable only within one recompute cycle;
+ * the (event, anchor, description, per-turn identity) tuple is what distinguishes the same
+ * watcher across reinstalls while preserving separately conferred copies (BT10-011 Q1943).
+ */
+export function subTriggerIdentity(sub, trigger) {
+    const identity = [
+        sub.event,
+        sub.sourcePermanentId ?? "",
+        sub.sourceInstanceId ?? "",
+        sub.description,
+        sub.oncePerTurnKey ?? "",
+        sub.dedupeKey ?? "",
+    ].join("|");
+    if (trigger !== undefined && sub.event === "whenLinked") {
+        const linked = trigger.linkedCardInstanceIds ?? trigger.linkedInstanceIds ?? [];
+        if (linked.length > 0)
+            return `${identity}|link:${trigger.subjectPermanentId ?? ""}:${[...linked].sort().join(",")}`;
+    }
+    if (trigger !== undefined && (sub.event === "whenAnyDigivolves" || sub.event === "whenOneOfYoursDigivolves")) {
+        if (trigger.digivolvedInstanceId !== undefined)
+            return `${identity}|digivolve:${trigger.subjectPermanentId ?? ""}:${trigger.digivolvedInstanceId}`;
+    }
+    // Entry windows and their trailing bus publish the same play twice. Deduplicate
+    // that publication, not every play inside the enclosing effect: a nested On Play
+    // can play another Digimon while the original arrival watcher is still pending.
+    if (trigger !== undefined && (sub.event === "whenPlayed" || sub.event === "onEnterFieldAnyone")) {
+        const subjects = trigger.subjectPermanentIds ?? (trigger.subjectPermanentId ? [trigger.subjectPermanentId] : []);
+        if (subjects.length > 0)
+            return `${identity}|entry:${[...subjects].sort().join(",")}`;
+    }
+    // Deleting another permanent in a later effect is a new occurrence even when
+    // both effects resolve inside the same outer timing window. A declined OPT has
+    // not spent its turn budget; only republication of the same deletion is consumed.
+    if (trigger !== undefined && (sub.event === "onDeletionOf" || sub.event === "whenLeavesPlay")) {
+        const subject = trigger.deletedPermanentId ?? trigger.subjectPermanentId;
+        if (subject !== undefined)
+            return `${identity}|leave:${subject}`;
+    }
+    // Suspending another permanent later is a new occurrence too. An effect-ordered attack keeps
+    // its ordering effect's window open, so without the subject a declined Vortexdramon trigger
+    // on the attack's suspension also consumed its own block's suspension
+    // (Discord 1557002713047502968). One suspend action publishes all its subjects in one event.
+    if (trigger !== undefined && (sub.event === "whenSuspended" || sub.event === "whenEffectSuspends")) {
+        const subjects = trigger.subjectPermanentIds ?? (trigger.suspendedPermanentId ? [trigger.suspendedPermanentId] : []);
+        const causingBody = trigger.causingEffectBody === undefined ? "" : `|causingEffectBody:${trigger.causingEffectBody}`;
+        if (subjects.length > 0)
+            return `${identity}|suspend:${[...subjects].sort().join(",")}${causingBody}`;
+    }
+    if (trigger?.securityRemovalEventId !== undefined && sub.event === "whenSecurityRemoved") {
+        return `${identity}|securityRemovalEvent:${trigger.securityRemovalEventId}`;
+    }
+    if (trigger?.digivolutionTrashEventId !== undefined && isDigivolutionTrashEvent(sub.event)) {
+        return `${identity}|digivolutionTrashEvent:${trigger.digivolutionTrashEventId}`;
+    }
+    if (trigger?.optionUseEventId !== undefined && sub.event === "whenOptionUsed") {
+        return `${identity}|optionUseEvent:${trigger.optionUseEventId}`;
+    }
+    if (trigger?.securityInstanceId !== undefined && sub.event === "whenSecurityRemoved") {
+        return `${identity}|securityRemoved:${trigger.securityInstanceId}`;
+    }
+    if (trigger !== undefined && (sub.event === "whenHandTrashed" || sub.event === "whenTrashedFromHand")) {
+        const trashed = trigger.handTrashedInstanceIds ?? [];
+        if (trashed.length > 0)
+            return `${identity}|handTrash:${trigger.handTrashedSeat ?? ""}:${[...trashed].sort().join(",")}`;
+    }
+    if (trigger?.causingEffectBody !== undefined && !ATTACK_DECLARATION_EVENTS.has(sub.event)) {
+        return `${identity}|causingEffectBody:${trigger.causingEffectBody}`;
+    }
+    return identity;
+}
+/**
+ * A single printed `[Once Per Turn]` watcher can observe several simultaneous subjects of one
+ * effect (for example, MoonMillenniummon deletes two Tamers). They are separate bus events, but
+ * they are not separate activations that the player may order: only one copy of that exact
+ * watcher may enter the pending-trigger UI. Keep distinct action paths, which carry different
+ * `dedupeKey`s, independently selectable for cards whose one printed OPT genuinely contains
+ * multiple triggered clauses.
+ */
+export function uniqueOncePerTurnWatcherOccurrences(items) {
+    const kept = new Map();
+    const identityOf = (item) => {
+        // A later Link or digivolution inside the same outer window is a new event.
+        // Preserve it while an older occurrence waits; the OPT ledger still prevents
+        // both from activating successfully in the same turn.
+        if (EVENTS_WITH_OCCURRENCE_IDENTITY.has(item.sub.event))
+            return subTriggerIdentity(item.sub, item.ctx.trigger);
+        const watcher = subTriggerIdentity(item.sub);
+        if (item.sub.event === "whenBattleWon" || ATTACK_DECLARATION_EVENTS.has(item.sub.event))
+            return watcher;
+        return `${watcher}|occurrence:${item.occurrence.windowToken ?? ""}`;
+    };
+    for (const item of items) {
+        if (item.sub.oncePerTurnKey === undefined)
+            continue;
+        const identity = identityOf(item);
+        const earlier = kept.get(identity);
+        const laterBattleWin = earlier !== undefined &&
+            item.sub.event === "whenBattleWon" &&
+            earlier.occurrence.windowToken !== item.occurrence.windowToken;
+        if (earlier === undefined || laterBattleWin)
+            kept.set(identity, item);
+    }
+    return items.filter((item) => item.sub.oncePerTurnKey === undefined || kept.get(identityOf(item)) === item);
+}
+/**
+ * Whether the card directly beneath this permanent's top — the base it just digivolved from —
+ * is a Tamer.
+ *
+ * KB Q6708 (BT23-101 Hudiemon, which may digivolve from a Tamer): "Digivolve from the Tamer as
+ * such, and do not treat it as if it is a digivolving Digimon", so a watcher that reads "when a
+ * Digimon digivolves" must not fire. The digivolving card's own [When Digivolving] window and
+ * the digivolution bonus draw (Q6709) are unaffected — only the Digimon-digivolve watchers are.
+ *
+ * `stack` is ordered bottom..just-below-top (see `pushDigivolution`), so `at(-1)` is the base.
+ */
+export function digivolvedFromTamerBase(permanent) {
+    const base = permanent?.stack.at(-1);
+    if (base === undefined)
+        return false;
+    const definition = lookupDefinition(base.cardId);
+    return definition !== undefined && isTamer(definition);
+}
+/**
+ * A watcher's description as the players should read it. A player-scoped watcher tags its
+ * description with the instance that installed it, so it can be told apart from the copy
+ * conferred on another card; that tag is bookkeeping and never belongs in an announcement.
+ */
+export function subTriggerDescriptionFor(sub, ctx) {
+    const tag = ` [${ctx.source.instanceId}]`;
+    return sub.description.endsWith(tag) ? sub.description.slice(0, -tag.length) : sub.description;
+}

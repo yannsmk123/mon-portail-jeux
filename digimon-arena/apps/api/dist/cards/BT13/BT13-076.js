@@ -1,0 +1,113 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "onDeletionOf",
+                    sourceFilter: {
+                        controller: "any",
+                        kind: ["Digimon"],
+                        excludeSelf: true,
+                        nameOrTrait: [
+                            {
+                                tokens: ["Etemon", "Sukamon"],
+                                match: "name",
+                            },
+                        ],
+                    },
+                    actions: [
+                        {
+                            kind: "ModifyDP",
+                            target: {
+                                filter: {
+                                    controller: "opponent",
+                                    kind: ["Digimon"],
+                                    excludeLeavingSubject: true,
+                                },
+                                count: 1,
+                            },
+                            amount: -3000,
+                            duration: "untilOpponentTurnEnd",
+                        },
+                        {
+                            kind: "GainKeyword",
+                            target: {
+                                filter: {
+                                    controller: "opponent",
+                                    kind: ["Digimon"],
+                                    excludeLeavingSubject: true,
+                                },
+                                count: 1,
+                            },
+                            keyword: {
+                                keyword: "SecurityAttack",
+                                amount: -1,
+                                raw: "＜Security Attack -1＞",
+                            },
+                            duration: "untilOpponentTurnEnd",
+                        },
+                    ],
+                },
+            ],
+            frequency: "OncePerTurn",
+        },
+        {
+            trigger: "OpponentsTurn",
+            actions: [
+                {
+                    kind: "GainKeyword",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Etemon", "Sukamon"],
+                                    match: "name",
+                                },
+                            ],
+                        },
+                        count: "all",
+                    },
+                    keyword: {
+                        keyword: "Blocker",
+                        raw: "＜Blocker＞",
+                    },
+                    duration: "permanent",
+                },
+                {
+                    kind: "Restrict",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            nameOrTrait: [
+                                {
+                                    tokens: ["Etemon", "Sukamon"],
+                                    match: "name",
+                                },
+                            ],
+                        },
+                        count: "all",
+                    },
+                    restriction: "cannotReturnToHandOrDeck",
+                    duration: "permanent",
+                },
+            ],
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            level: 5,
+            names: ["Etemon", "Sukamon"],
+            cost: 4,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("BT13-076", compiled);

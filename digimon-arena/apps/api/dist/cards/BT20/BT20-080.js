@@ -1,0 +1,132 @@
+import { registerIrCard } from "../../engine/effects/interpreter.js";
+export const compiled = {
+    effects: [
+        {
+            trigger: "Static",
+            actions: [],
+            keywords: [
+                {
+                    keyword: "Scapegoat",
+                    raw: "＜Scapegoat＞",
+                },
+            ],
+        },
+        {
+            trigger: "WhenDigivolving",
+            actions: [
+                {
+                    kind: "PlayWithoutCost",
+                    target: {
+                        filter: {
+                            controller: "mine",
+                            kind: ["Digimon"],
+                            levelComparison: {
+                                op: "lte",
+                                value: 4,
+                            },
+                            nameOrTrait: [
+                                {
+                                    tokens: ["SoC", "SEEKERS"],
+                                    match: "trait",
+                                },
+                            ],
+                        },
+                        count: 1,
+                    },
+                    from: ["trash"],
+                    payCost: false,
+                    optional: true,
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "onAddDigivolutionCards",
+                    addedDigivolutionCardFilter: { kind: ["Tamer"] },
+                    triggerFilter: {
+                        isSelfRef: true,
+                    },
+                    actions: [
+                        {
+                            kind: "ReactivateEffect",
+                            fromTrigger: "WhenDigivolving",
+                            target: {
+                                filter: {
+                                    isSelfRef: true,
+                                },
+                                count: 1,
+                                isSelf: true,
+                            },
+                            count: 1,
+                        },
+                        {
+                            effectTextPart: "Then, 1 of your Digimon may attack a player.",
+                            kind: "Attack",
+                            target: {
+                                filter: {
+                                    controllerDefault: "mine",
+                                    kind: ["Digimon"],
+                                },
+                                count: 1,
+                            },
+                            optional: true,
+                            attackTargetScope: "player",
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            trigger: "AllTurns",
+            actions: [
+                {
+                    kind: "SubTrigger",
+                    event: "onDeletionOf",
+                    sourceFilter: {
+                        controller: "opponent",
+                        kind: ["Digimon"],
+                    },
+                    actions: [
+                        {
+                            kind: "Trash",
+                            target: {
+                                filter: {
+                                    controller: "opponent",
+                                    zone: "security",
+                                    position: "top",
+                                },
+                                count: 1,
+                            },
+                            condition: {
+                                kind: "selfHasNameContaining",
+                                names: ["Fenriloogamon"],
+                                raw: "this Digimon has [Fenriloogamon] in its name",
+                            },
+                        },
+                    ],
+                },
+            ],
+            isInherited: true,
+            frequency: "OncePerTurn",
+        },
+    ],
+    coverage: "full",
+    residual: [],
+    digivolutionRequirement: [
+        {
+            namesExact: ["Soloogarmon"],
+            cost: 3,
+            isAlternate: true,
+        },
+        {
+            level: 5,
+            traits: ["SEEKERS"],
+            cost: 3,
+            isAlternate: true,
+        },
+    ],
+};
+registerIrCard("BT20-080", compiled);
