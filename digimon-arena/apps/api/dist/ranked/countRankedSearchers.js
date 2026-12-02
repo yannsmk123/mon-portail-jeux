@@ -1,6 +1,0 @@
-const RANKED_QUEUE_HEARTBEAT_TIMEOUT_MS = 30_000;
-export async function countRankedSearchers({ accounts, slot, now = Date.now(), }) {
-    await accounts.ensureReady();
-    const { rows } = await accounts.pool.query("SELECT format, COUNT(*) AS searching FROM ranked_queue WHERE pair_id IS NULL AND slot=$1 AND heartbeat_at>=$2 GROUP BY format", [slot, now - RANKED_QUEUE_HEARTBEAT_TIMEOUT_MS]);
-    return rows.map((row) => ({ format: row.format, searching: Number(row.searching) }));
-}

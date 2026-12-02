@@ -1,4 +1,0 @@
-import type { CostReplacementInstall } from "#api/engine/effects/interpreter/replacements/CostReplacementInstall";
-import type { CostReplacementInstallParams } from "#api/engine/effects/interpreter/replacements/CostReplacementInstallParams";
-export declare function createCostReplacementInstall({ ctx, action, event, replacementBudget, self, activationIdentity, expiresOnTurnEndOf, mode, amount, amountChoices, scalesIntoColors, nestedCostModifier, intoFilter, replacementSourceFilter, interactiveCost, interactiveAdditionalCosts, interactiveCosts, interactiveOptional, ownerSeat, residentTiming, }: CostReplacementInstallParams): CostReplacementInstall;
-//# sourceMappingURL=createCostReplacementInstall.d.ts.map

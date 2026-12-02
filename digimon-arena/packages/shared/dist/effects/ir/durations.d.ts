@@ -1,2 +1,0 @@
-export type EffectDurationRef = "forTheTurn" | "forTheAttack" | "forThisAttack" | "untilYourTurnEnd" | "untilOpponentTurnEnd" | "untilOpponentNextTurnEnd" | "untilEndOfAttack" | "untilEndOfBattle" | "untilOpponentNextUnsuspendPhase" | "nextDigivolveThisTurn" | "endOfOpponentTurn" | "permanent";
-//# sourceMappingURL=durations.d.ts.map

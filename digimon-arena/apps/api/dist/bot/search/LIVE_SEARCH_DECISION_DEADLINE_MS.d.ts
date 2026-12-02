@@ -1,2 +1,0 @@
-export declare const LIVE_SEARCH_DECISION_DEADLINE_MS = 1450;
-//# sourceMappingURL=LIVE_SEARCH_DECISION_DEADLINE_MS.d.ts.map

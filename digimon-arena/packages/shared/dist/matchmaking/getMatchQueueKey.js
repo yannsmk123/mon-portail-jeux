@@ -1,9 +1,0 @@
-import { MatchQueue } from "#shared/matchmaking/MatchQueue";
-export function getMatchQueueKey({ queue, format, matchTimer, bestOf, allowRollback }) {
-    const entry = Object.values(MatchQueue).find((candidate) => candidate.value === queue);
-    if (!entry?.splitsByMatchSettings) {
-        return [queue, format].join("|");
-    }
-    return [queue, format, matchTimer ? "timer" : "untimed", `bo${bestOf}`, allowRollback ? "rollback" : "final"].join("|");
-}
-//# sourceMappingURL=getMatchQueueKey.js.map
