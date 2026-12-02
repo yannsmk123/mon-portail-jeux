@@ -1,18 +1,19 @@
 {
-    "name":  "portail-jeux-personnels",
-    "version":  "1.0.0",
-    "private":  true,
-    "description":  "Portail de jeux HTML, Marvel Fusion et Lost Cities Duel en ligne sur un seul serveur Render",
-    "engines":  {
-                    "node":  "\u003e=20"
-                },
-    "scripts":  {
-                    "start":  "node server.js",
-                    "test":  "node --test tests/*.test.js"
-                },
-    "dependencies":  {
-                         "socket.io":  "^4.8.1",
-                         "pg":  "^8.13.1",
-                         "ws":  "^8.21.3"
-                     }
+  "name": "portail-jeux-personnels",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portail de jeux HTML, Marvel Fusion et Lost Cities Duel en ligne sur un seul serveur Render",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node digimon-arena/prepare-render-v313.mjs && node server.js",
+    "test": "node --test tests/*.test.js",
+    "postinstall": "node digimon-arena/prepare-render-v313.mjs"
+  },
+  "dependencies": {
+    "socket.io": "^4.8.1",
+    "pg": "^8.13.1",
+    "ws": "^8.21.3"
+  }
 }
