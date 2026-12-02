@@ -1,0 +1,4 @@
+Copier les fichiers de ce ZIP a la racine du depot mon-portail-jeux en fusionnant les dossiers. Ne pas supprimer le jeu existant.
+Commit et push. Dans Render, service existant, Settings, Build Command: bash build-render-v31.sh ; Start Command: npm start. Root Directory vide.
+Manual Deploy > Clear build cache & deploy. Verifier les lignes [V31.2] dans les logs de build. Tester un duel ensuite.
+Ce correctif ne modifie ni le moteur ni les sauvegardes. Il verifie la resolution des dependances directes, pas leur execution complete.
