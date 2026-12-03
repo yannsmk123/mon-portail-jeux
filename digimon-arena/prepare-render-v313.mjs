@@ -35,7 +35,7 @@ function linkShared(){
 // End-to-end smoke on an isolated local engine: real matchmake, Colyseus handshake and bot seating.
 // This does not create a player account or use personal save data.
 async function smokeDuel(origin){
-  const {C:Client}=await import('./apps/web/dist/assets/colyseus-sdk-CqYEKjoU-v318.js');
+  const {C:Client}=await import('./apps/web/dist/assets/colyseus-sdk-CqYEKjoU-v319.js');
   const client=new Client(origin.replace(/^http/,'ws'),{fetchFn:(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(90000)})});
   const deck={"mainDeck":["BT1-009","BT1-009","BT1-009","BT1-009","BT1-010","BT1-010","BT1-010","BT1-010","BT1-011","BT1-011","BT1-011","BT1-011","BT1-012","BT1-012","BT1-012","BT1-012","BT1-013","BT1-013","BT1-013","BT1-013","BT1-014","BT1-014","BT1-014","BT1-014","BT1-015","BT1-015","BT1-015","BT1-015","BT1-016","BT1-016","BT1-016","BT1-016","BT1-020","BT1-020","BT1-020","BT1-020","BT1-021","BT1-021","BT1-021","BT1-021","BT1-025","BT1-025","BT1-017","BT1-017","BT1-017","BT1-085","BT1-085","BT1-085","BT1-085","BT1-090"],"eggDeck":["BT1-001","BT1-001","BT1-001","BT1-002","BT1-002"]};
   let room,timer;

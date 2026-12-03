@@ -1,1 +1,0 @@
-import{j as e}from"./react-vendor-bQQxGXEr-v318.js";import{bw as t}from"./index-BjnyAQsb-v318.js";const o=new Set;function s({children:r}){return e.jsx(t.Provider,{value:o,children:r})}export{s as V};
