@@ -6,10 +6,11 @@ import {spawn,spawnSync} from 'node:child_process';
 import {once} from 'node:events';
 import {createHash} from 'node:crypto';
 import {root,verifyPackage} from './verify-package-v313.mjs';
+import walletModule from './wallet-sync-v318.cjs';
 import {verifyDependencies} from './apps/api/check-render-v313.mjs';
 const api=path.join(root,'apps/api'), shared=path.join(root,'packages/shared');
 const stamp=path.join(root,'node_modules','.arena-v313-ready.json');
-const fingerprint=()=>{const h=createHash('sha256');for(const f of ['runtime-manifest-v313.json','web-manifest-v314.json','verify-package-v313.mjs','pnpm-lock.yaml','pnpm-workspace.yaml','package.json','apps/api/package.json','packages/shared/package.json','patches/@colyseus__schema@5.0.34.patch','prepare-render-v313.mjs','apps/api/check-render-v313.mjs','packages/shared/check-render-dependencies.mjs'])h.update(fs.readFileSync(path.join(root,f)));return h.update(process.version).update(process.platform).update(process.arch).digest('hex')};
+const fingerprint=()=>{const h=createHash('sha256');for(const f of ['runtime-manifest-v313.json','web-manifest-v314.json','verify-package-v313.mjs','pnpm-lock.yaml','pnpm-workspace.yaml','package.json','apps/api/package.json','packages/shared/package.json','patches/@colyseus__schema@5.0.34.patch','prepare-render-v313.mjs','wallet-sync-v318.cjs','apps/api/check-render-v313.mjs','packages/shared/check-render-dependencies.mjs'])h.update(fs.readFileSync(path.join(root,f)));return h.update(process.version).update(process.platform).update(process.arch).digest('hex')};
 function isReady(){try{if(JSON.parse(fs.readFileSync(stamp,'utf8')).fingerprint!==fingerprint())return false;verifyDependencies();return true}catch{return false}}
 function installDependencies(){
   const env={...process.env,CI:'true'};
@@ -34,7 +35,7 @@ function linkShared(){
 // End-to-end smoke on an isolated local engine: real matchmake, Colyseus handshake and bot seating.
 // This does not create a player account or use personal save data.
 async function smokeDuel(origin){
-  const {C:Client}=await import('./apps/web/dist/assets/colyseus-sdk-CqYEKjoU-v316.js');
+  const {C:Client}=await import('./apps/web/dist/assets/colyseus-sdk-CqYEKjoU-v318.js');
   const client=new Client(origin.replace(/^http/,'ws'),{fetchFn:(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(90000)})});
   const deck={"mainDeck":["BT1-009","BT1-009","BT1-009","BT1-009","BT1-010","BT1-010","BT1-010","BT1-010","BT1-011","BT1-011","BT1-011","BT1-011","BT1-012","BT1-012","BT1-012","BT1-012","BT1-013","BT1-013","BT1-013","BT1-013","BT1-014","BT1-014","BT1-014","BT1-014","BT1-015","BT1-015","BT1-015","BT1-015","BT1-016","BT1-016","BT1-016","BT1-016","BT1-020","BT1-020","BT1-020","BT1-020","BT1-021","BT1-021","BT1-021","BT1-021","BT1-025","BT1-025","BT1-017","BT1-017","BT1-017","BT1-085","BT1-085","BT1-085","BT1-085","BT1-090"],"eggDeck":["BT1-001","BT1-001","BT1-001","BT1-002","BT1-002"]};
   let room,timer;
@@ -59,7 +60,7 @@ async function smokeDuel(origin){
 async function smoke(){
   const spare=http.createServer();spare.listen(0,'127.0.0.1');await once(spare,'listening');const port=spare.address().port;await new Promise(r=>spare.close(r));
   const origin=`http://127.0.0.1:${port}`;
-  const env={...process.env};for(const k of Object.keys(env))if(/^(?:AEGIS_|DATABASE_URL$|PG|GITHUB_|ADMIN_|SITE_ACCESS_CODE$|TURNSTILE_|RESEND_|DIGILAB_|NODE_OPTIONS$)/i.test(k))delete env[k];
+  const env={...process.env};for(const k of Object.keys(env))if(/^(?:AEGIS_|DATABASE_URL$|DIGIMON_SYNC_DATABASE_URL$|PG|GITHUB_|ADMIN_|SITE_ACCESS_CODE$|TURNSTILE_|RESEND_|DIGILAB_|NODE_OPTIONS$)/i.test(k))delete env[k];
   const logs=fs.mkdtempSync(path.join(os.tmpdir(),'arena-v313-smoke-'));
   Object.assign(env,{NODE_ENV:'production',PORT:String(port),DIGIMON_ARENA_OFFLINE:'1',DIGIMON_ARENA_FAST_MODE:'1',AEGIS_API_URL:origin,AEGIS_WEB_URL:origin,AEGIS_TRUSTED_PROXY_HOPS:'0',AEGIS_PROVIDER_SYNC_ENABLED:'false',TOURNAMENT_SCHEDULER:'off',AEGIS_RANKED_ENABLED:'false',AEGIS_STRICT_EFFECTS:'1',AEGIS_LOG_DIR:logs});
   console.log('[V31.7] Test reel de demarrage du moteur Colyseus (sans base externe)');
@@ -75,10 +76,14 @@ async function smoke(){
     fs.rmSync(logs,{recursive:true,force:true});
   }
 }
+async function checkWalletDatabase(){
+ const url=process.env.DIGIMON_SYNC_DATABASE_URL;if(!url){console.log("[V31.8] Sauvegarde en ligne non configuree : mode local conserve");return;}
+ const store=walletModule.postgresStore(url);try{await store.get("0".repeat(64));console.log("[V31.8] PostgreSQL : sauvegardes disponibles");}catch(e){console.warn("[V31.8] PostgreSQL indisponible : "+(e.code||e.name)+" ; le portail reste disponible");}finally{await store.close().catch(()=>{});}
+}
 async function main(){
   verifyPackage();
-  if(isReady()){console.log('[V31.7] Installation et test moteur deja valides');return}
-  fs.rmSync(stamp,{force:true});installDependencies();linkShared();verifyDependencies();await smoke();
+  if(isReady()){console.log('[V31.7] Installation et test moteur deja valides');if(process.env.npm_lifecycle_event==='postinstall')await checkWalletDatabase();return}
+  fs.rmSync(stamp,{force:true});installDependencies();linkShared();verifyDependencies();await smoke();await checkWalletDatabase();
   fs.mkdirSync(path.dirname(stamp),{recursive:true});fs.writeFileSync(stamp,JSON.stringify({fingerprint:fingerprint(),validatedAt:new Date().toISOString()}));
   console.log('[V31.7] PREPARATION VALIDEE : moteur, WebSocket et arrivee IA controles');
 }
