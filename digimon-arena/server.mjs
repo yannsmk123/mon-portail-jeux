@@ -37,13 +37,20 @@ export function createStatic({dist,imageFetcher=fetch}){let inflight=0;return ht
     finally{clearTimeout(timeout);res.removeListener('close',abort);inflight--;}
     return;
   }
-  if(p.startsWith('/assets/card-images/'))return text(res,404,'Not found');
+  if(p.endsWith('.gz')||p.startsWith('/assets/card-images/'))return text(res,404,'Not found');
   if(p.startsWith('/__digimon_arena/'))return text(res,403,'Local feature disabled');
   let file=path.resolve(dist,'.'+p);if(file!==dist&&!file.startsWith(dist+path.sep))return text(res,403,'Forbidden');
   try{if(statSync(file).isDirectory())file=path.join(file,'index.html');if(!statSync(file).isFile())throw Error()}catch{if(p==='/'||(!path.extname(p)&&String(req.headers.accept||'').includes('text/html')))file=path.join(dist,'index.html');else return text(res,404,'Not found')}
   let st;try{st=statSync(file)}catch{return text(res,404,'Not found')}
-  const ext=path.extname(file).toLowerCase();const etag=`W/"${st.size}-${Math.floor(st.mtimeMs)}"`;
-  const headers={'Content-Type':types[ext]||'application/octet-stream','Cache-Control':ext==='.html'?'no-store':/\/assets\/[^/]+-[\w-]{8,}\.(js|css)$/.test(file.replaceAll('\\','/'))?'private, max-age=31536000, immutable':'private, max-age=3600','X-Content-Type-Options':'nosniff',ETag:etag,'Accept-Ranges':'bytes'};
+  const ext=path.extname(file).toLowerCase();
+  const compressible=['.js','.css'].includes(ext);
+  const accepted=String(req.headers['accept-encoding']||'').split(',').map(v=>{const [name,...params]=v.trim().toLowerCase().split(';');const q=params.find(x=>x.trim().startsWith('q='));return [name.trim(),q?Number(q.trim().slice(2)):1]});
+  const gzipQ=accepted.find(([n])=>n==='gzip')??accepted.find(([n])=>n==='*');
+  let encoded=false;
+  if(compressible&&!req.headers.range&&gzipQ&&gzipQ[1]>0){const gz=statSync(file+'.gz',{throwIfNoEntry:false});if(gz?.isFile()){file+='.gz';st=gz;encoded=true;}}
+  const etag=`W/"${st.size}-${Math.floor(st.mtimeMs)}${encoded?'-gzip':''}"`;
+  const headers={'Content-Type':types[ext]||'application/octet-stream','Cache-Control':ext==='.html'?'no-store':/\/assets\/[^/]+-[\w-]{8,}\.(js|css)(?:\.gz)?$/.test(file.replaceAll('\\','/'))?'private, max-age=31536000, immutable':'private, max-age=3600','X-Content-Type-Options':'nosniff',ETag:etag,'Accept-Ranges':'bytes'};
+  if(compressible)headers.Vary='Accept-Encoding';if(encoded){headers['Content-Encoding']='gzip';delete headers['Accept-Ranges'];}
   if(req.headers['if-none-match']===etag){res.writeHead(304,headers);return res.end()}
   let start=0,end=st.size-1,status=200;const range=req.headers.range;
   if(range&&(!req.headers['if-range']||req.headers['if-range']===etag)){const m=/^bytes=(\d*)-(\d*)$/.exec(range);if(!m||(!m[1]&&!m[2]))return text(res,416,'Range invalid',{'Content-Range':`bytes */${st.size}`});if(m[1]){start=Number(m[1]);if(m[2])end=Math.min(end,Number(m[2]));}else start=Math.max(0,st.size-Number(m[2]));if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>end||start>=st.size)return text(res,416,'Range invalid',{'Content-Range':`bytes */${st.size}`});status=206;headers['Content-Range']=`bytes ${start}-${end}/${st.size}`;}

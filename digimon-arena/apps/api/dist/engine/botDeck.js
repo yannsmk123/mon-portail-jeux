@@ -2,12 +2,27 @@ import { ALL_FAMOUS_DECKS, famousDeckById, famousDeckGroups, allCards, CardKind,
 import { RANDOM_SET_BOT_DECK_PREFIX } from "@aegis/shared/decks/randomSetBotDeckPrefix";
 import { validateDecklist } from "./deckValidation.js";
 import { BOT_DECKS } from "./testDecks.js";
+let poolDay = "";
+const legalByFormat = new Map();
+let grouped;
+function refreshPools() {
+    const today = new Date().toISOString().slice(0, 10);
+    if (poolDay !== today) { poolDay = today; legalByFormat.clear(); grouped = undefined; }
+}
+function legalPreset(preset, format) {
+    refreshPools();
+    let cache = legalByFormat.get(format);
+    if (!cache) { if (legalByFormat.size >= 24) legalByFormat.clear(); cache = new Map(); legalByFormat.set(format, cache); }
+    if (!cache.has(preset)) cache.set(preset, validateDecklist(preset.decklist, { format }).ok);
+    return cache.get(preset);
+}
 function findRandomSetPool(requestedDeckId) {
     if (!requestedDeckId?.startsWith(RANDOM_SET_BOT_DECK_PREFIX)) {
         return [];
     }
     const collection = requestedDeckId.slice(RANDOM_SET_BOT_DECK_PREFIX.length);
-    return famousDeckGroups().find((group) => group.collection === collection)?.decks ?? [];
+    refreshPools();
+    return (grouped ??= famousDeckGroups()).find((group) => group.collection === collection)?.decks ?? [];
 }
 /**
  * The deck the bot actually sits down with, guaranteed to pass the same gate the room
@@ -27,11 +42,15 @@ export function playableBotDeck(requestedDeckId, format = "standard") {
     if (requested && validateDecklist(requested.decklist, { format }).ok) {
         return { mainDeck: [...requested.decklist.mainDeck], eggDeck: [...requested.decklist.eggDeck] };
     }
-    const isLegal = (preset) => validateDecklist(preset.decklist, { format }).ok;
+    const isLegal = (preset) => legalPreset(preset, format);
     const setCandidates = findRandomSetPool(requestedDeckId).filter(isLegal);
     const candidates = setCandidates.length > 0 ? setCandidates : ALL_FAMOUS_DECKS.filter(isLegal);
     if (candidates.length > 0) {
         const selected = candidates[Math.floor(Math.random() * candidates.length)];
+        if (!validateDecklist(selected.decklist, { format }).ok) {
+            legalByFormat.delete(format);
+            return playableBotDeck(requestedDeckId, format);
+        }
         return { mainDeck: [...selected.decklist.mainDeck], eggDeck: [...selected.decklist.eggDeck] };
     }
     const fallback = BOT_DECKS.find((deck) => validateDecklist(deck, { format }).ok);
