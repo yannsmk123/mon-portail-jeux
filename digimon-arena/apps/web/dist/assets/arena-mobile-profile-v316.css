@@ -1,0 +1,10 @@
+/* V31.6 — profil fluide, séparé du mode tactile */
+.da-fluid-select{display:grid;gap:8px;margin-block:16px;font-weight:600}.da-fluid-select select,.da-fluid-reset{font:inherit;color:var(--ds-text);background:var(--ds-sheet);border:1px solid var(--ds-line);border-radius:8px;padding:10px 12px;min-height:44px;max-width:100%}.da-fluid-reset{cursor:pointer}
+html[data-da-fluid] :is(.aegis-page-header,.aegis-top-nav,.aegis-mobile-bar,.aegis-bottom-nav,.da-shop-backdrop,.da-shop-card-zoom-backdrop,.rematch-option,.arena-input-hints,.card-zoom,.card-action-sheet,.game-fate-badge,.pack-opening__panel){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-da-fluid] :is(.match-intro__ring,.match-intro__shards i,.game-memory-coin--marker:before,.game-memory-gauge__phase--sweeping,.game-summoning-ring i,.game-end-turn-orb__ring,.game-hand-card--pickable:before,.da-shop-reveal.is-premium:after,.da-shop-reveal.is-ultra:after){animation:none!important}
+html[data-da-fluid] .game-hand-card--pickable:before{opacity:1;box-shadow:0 0 5px 1px color-mix(in srgb,var(--ds-rim-ready) 45%,transparent)!important}
+html[data-da-fluid] .game-security-shield--glow{filter:none;animation:none;outline:2px solid var(--battle-marker);outline-offset:2px}
+html[data-da-fluid] .game-summoning-ring i{display:none}
+html[data-da-fluid] .card-action-sheet{background:#040e1fc9}html[data-da-fluid] .card-zoom{background:#040e1fec}
+html[data-da-fluid] .aegis-page-header{background:var(--ds-paper)}
+html[data-da-fluid] :is(.aegis-top-nav,.aegis-mobile-bar,.aegis-bottom-nav){background:var(--ds-sheet)}
