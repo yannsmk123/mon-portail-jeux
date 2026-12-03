@@ -5,13 +5,7 @@ export function installDirectMessageRoutes({ app, accounts, session }) {
     const limit = tokenBucketLimiter({ capacity: 5, refillMs: 60_000 });
     app.use("/messages", async (req, res, next) => {
         res.set("Cache-Control", "no-store");
-        const auth = await session(req);
-        if (!auth) {
-            res.status(401).json({ error: "authentication_required" });
-            return;
-        }
-        res.locals.messageAccountId = auth.account.id;
-        next();
+        res.status(403).json({ error: "message_unavailable" });
     });
     app.get("/messages/:friendId", async (req, res) => {
         const before = req.query.before === undefined ? undefined : Number(req.query.before);

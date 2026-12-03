@@ -3370,37 +3370,8 @@ export class AegisRoom extends Room {
             .catch((error) => this.debugError("[AegisRoom] replay annotation failed", error));
     }
     handleChat(client, payload) {
-        const sender = this.chatSender(client);
-        if (!sender)
-            return;
-        const parsed = parseChatMessage(payload);
-        if (!parsed)
-            return;
-        const message = parsed.kind === "text" ? { kind: "text", text: maskBlockedWords(parsed.text) } : parsed;
-        // A player's cooldown follows the seat, so a reconnect cannot reset it.
-        const cooldownKey = sender.kind === "player" ? `seat:${sender.seat}` : client.sessionId;
-        const now = Date.now();
-        const lastChatAt = this.lastChatAtBySender.get(cooldownKey);
-        if (lastChatAt !== undefined && now - lastChatAt < CHAT_COOLDOWN_MS)
-            return;
-        this.lastChatAtBySender.set(cooldownKey, now);
-        this.debug("client.chat", { sender, sessionId: client.sessionId, ...message });
-        const broadcast = { sender, message };
-        for (const recipient of this.clients) {
-            const receivesPlayerChat = this.seatByClient.has(recipient.sessionId);
-            const receivesSpectatorChat = this.spectatorClients.has(recipient.sessionId) && !receivesPlayerChat;
-            if ((sender.kind === "player" && receivesPlayerChat) || (sender.kind === "spectator" && receivesSpectatorChat)) {
-                recipient.send(CHAT_CHANNEL, broadcast);
-            }
-        }
-        if (sender.kind === "player" && message.kind === "text") {
-            this.chatReports.record({
-                seat: sender.seat,
-                accountId: this.accountByClient.get(client.sessionId),
-                text: message.text,
-            });
-            this.offerChatReport(sender.seat);
-        }
+        // V31.5: match chat temporarily disabled.
+        return;
     }
     offerChatReport(senderSeat) {
         const update = { status: ChatReportStatus.AVAILABLE.value };
@@ -3413,61 +3384,10 @@ export class AegisRoom extends Room {
         }
     }
     handleChatReport(client) {
-        const seat = this.seatByClient.get(client.sessionId);
-        const accountId = this.accountByClient.get(client.sessionId);
-        if (seat === undefined || !accountId) {
-            return;
-        }
-        void this.chatReports
-            .report({ seat, accountId, roomId: this.roomId, matchId: this.state.matchLogId })
-            .then((reported) => {
-            if (this.clients.includes(client)) {
-                const status = reported ? ChatReportStatus.REPORTED.value : ChatReportStatus.FAILED.value;
-                client.send(CHAT_REPORT_CHANNEL, { status });
-            }
-        });
+        return;
     }
     speakBotLines(event) {
-        if (this.isTournamentRoom)
-            return;
-        if (event.kind === "matchStarted")
-            this.spokenBotLines.clear();
-        const isBoss = this.storyBattleId
-            ? getStoryBattleDifficulty({ battleId: this.storyBattleId })?.value === StoryDifficulty.BOSS.value
-            : false;
-        for (const seat of [0, 1]) {
-            if (!this.bots[seat] || !this.state.players[seat]?.botPersonaId)
-                continue;
-            const spoken = getBotLine({
-                event,
-                botSeat: seat,
-                securityCounts: [this.state.players[0]?.security.length ?? 0, this.state.players[1]?.security.length ?? 0],
-                turnCount: this.state.turnCount,
-                isBoss,
-            });
-            if (!spoken || this.spokenBotLines.has(spoken.key))
-                continue;
-            const cooldownKey = `seat:${seat}`;
-            const now = Date.now();
-            const lastChatAt = this.lastChatAtBySender.get(cooldownKey);
-            if (spoken.line.isRepeatable && lastChatAt !== undefined && now - lastChatAt < CHAT_COOLDOWN_MS)
-                continue;
-            this.spokenBotLines.add(spoken.key);
-            this.lastChatAtBySender.set(cooldownKey, now);
-            const cardName = spoken.cardId ? (getCardDefinition(spoken.cardId)?.nameEn ?? "") : "";
-            const message = {
-                kind: "botLine",
-                line: spoken.line.value,
-                text: spoken.line.text.replace("{card}", cardName),
-                ...(spoken.cardId ? { cardId: spoken.cardId } : {}),
-            };
-            this.debug("bot.chat", { seat, ...message });
-            const broadcast = { sender: { kind: "player", seat }, message };
-            for (const recipient of this.clients) {
-                if (this.seatByClient.has(recipient.sessionId))
-                    recipient.send(CHAT_CHANNEL, broadcast);
-            }
-        }
+        return;
     }
     chatSender(client) {
         const seat = this.seatByClient.get(client.sessionId);

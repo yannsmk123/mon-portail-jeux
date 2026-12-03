@@ -1,1 +1,0 @@
-import{f as i}from"./findTutorialLesson-zSIDm3ON-v314.js";import"./index-BjnyAQsb-v314.js";import"./react-vendor-bQQxGXEr-v314.js";import"./cards-data-Chbx2DF3-v314.js";import"./colyseus-schema-BRTNlOqo-v314.js";import"./colyseus-sdk-CqYEKjoU-v314.js";function u({storyBattleId:r,next:o}){const t=i(r);return t?.keyword?"rules":t?"learn":r?"story":o}export{u as getMatchExitScreen};

@@ -1,1 +1,0 @@
-const m=[["year",31536e6],["month",2592e6],["week",6048e5],["day",864e5],["hour",36e5],["minute",6e4]];function u({at:o,locale:r,now:a=Date.now()}){const e=o-a,t=new Intl.RelativeTimeFormat(r,{numeric:"auto"});for(const[i,n]of m)if(Math.abs(e)>=n)return t.format(Math.round(e/n),i);return t.format(0,"minute")}export{u as r};

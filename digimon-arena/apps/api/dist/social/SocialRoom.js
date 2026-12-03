@@ -86,10 +86,7 @@ export class SocialRoom extends Room {
         return new SocialService({ accounts: accountStore, presence: this.presence, resolveRoom: resolveSocialInviteRoom });
     }
     async deliver({ accountId, event }) {
-        if (event.kind === "directMessage" &&
-            !(await this.service.canInteract(accountId, event.message.senderId === accountId ? event.message.recipientId : event.message.senderId))) {
-            return;
-        }
+        if (event.kind === "directMessage" || event.kind === "messagesRead") return;
         if (event.kind === "presenceChanged" && !(await this.service.canInteract(accountId, event.presence.accountId))) {
             return;
         }
@@ -115,12 +112,7 @@ export class SocialRoom extends Room {
         }
     }
     async unreadMessages(accountId) {
-        const conversations = await new DirectMessageStore(this.service.accounts).conversations(accountId);
-        return {
-            kind: "unreadMessages",
-            count: conversations.reduce((total, conversation) => total + conversation.unread, 0),
-            conversations,
-        };
+        return { kind: "unreadMessages", count: 0, conversations: [] };
     }
     sendSnapshot(client, snapshot) {
         this.lastSnapshotBySession.set(client.sessionId, JSON.stringify(snapshot));
@@ -154,43 +146,7 @@ export class SocialRoom extends Room {
         }
         const intent = payload;
         if (intent.kind === "directMessage" || intent.kind === "readMessages") {
-            if (typeof intent.friendId !== "string" || !/^[0-9a-f-]{36}$/i.test(intent.friendId)) {
-                return;
-            }
-            if (!this.messageLimit(accountId)) {
-                client.send("social", {
-                    kind: "error",
-                    error: "rate_limited",
-                    requestId: intent.kind === "directMessage" ? intent.requestId : undefined,
-                });
-                return;
-            }
-            const store = new DirectMessageStore(this.service.accounts);
-            if (intent.kind === "directMessage") {
-                if (typeof intent.requestId !== "string" || !/^[0-9a-f-]{36}$/i.test(intent.requestId)) {
-                    return;
-                }
-                const message = await store.send({ accountId, friendId: intent.friendId, body: intent.body });
-                if (!message) {
-                    client.send("social", { kind: "error", error: "message_unavailable", requestId: intent.requestId });
-                    return;
-                }
-                client.send("social", { kind: "messageSent", requestId: intent.requestId, message });
-                for (const target of [accountId, intent.friendId]) {
-                    await this.service.publish({ accountId: target, event: { kind: "directMessage", message } });
-                }
-            }
-            else if (this.refreshLimit(accountId)) {
-                const at = await store.markRead({ accountId, friendId: intent.friendId });
-                if (at !== undefined) {
-                    for (const target of [accountId, intent.friendId]) {
-                        await this.service.publish({
-                            accountId: target,
-                            event: { kind: "messagesRead", accountId, friendId: intent.friendId, at },
-                        });
-                    }
-                }
-            }
+            if (intent.kind === "directMessage") client.send("social", { kind: "error", error: "message_unavailable", requestId: intent.requestId });
             return;
         }
         if (intent.kind === "refresh") {
