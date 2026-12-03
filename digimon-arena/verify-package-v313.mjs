@@ -9,8 +9,8 @@ export function verifyPackage(dir=root){
   for(const item of manifest.files){const f=path.join(dir,item.path);const s=fs.statSync(f,{throwIfNoEntry:false});if(!s?.isFile()||s.size!==item.bytes)throw Error('Fichier absent ou incomplet : '+item.path);if(createHash('sha256').update(fs.readFileSync(f)).digest('hex')!==item.sha256)throw Error('Fichier modifie : '+item.path);}
   for(const f of ['package.json','pnpm-workspace.yaml','pnpm-lock.yaml','patches/@colyseus__schema@5.0.34.patch','apps/api/package.json','packages/shared/package.json','apps/web/dist/index.html','server.mjs','render-build.sh','apps/api/check-render-v313.mjs','packages/shared/check-render-dependencies.mjs','prepare-render-v313.mjs','wallet-sync-v318.cjs'])if(!fs.statSync(path.join(dir,f),{throwIfNoEntry:false})?.isFile())throw Error('Fichier absent : '+f);
   const web=JSON.parse(fs.readFileSync(path.join(dir,'web-manifest-v314.json'),'utf8'));
-  if(web.version!=='31.9'||web.files.length<200)throw Error('Manifeste Web V31.9 incomplet');
+  if(web.version!=='32.0'||web.files.length<200)throw Error('Manifeste Web V32 incomplet');
   for(const item of web.files){const f=path.join(dir,item.path);const s=fs.statSync(f,{throwIfNoEntry:false});if(!s?.isFile()||s.size!==item.bytes||createHash('sha256').update(fs.readFileSync(f)).digest('hex')!==item.sha256)throw Error('Fichier Web absent ou modifie : '+item.path);}
-  console.log('[V31.9] Integrite de '+manifest.files.length+' fichiers moteur et '+web.files.length+' fichiers Web : OK');
+  console.log('[V32] Integrite de '+manifest.files.length+' fichiers moteur et '+web.files.length+' fichiers Web : OK');
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))verifyPackage();

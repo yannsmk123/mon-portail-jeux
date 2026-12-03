@@ -35,7 +35,7 @@ function linkShared(){
 // End-to-end smoke on an isolated local engine: real matchmake, Colyseus handshake and bot seating.
 // This does not create a player account or use personal save data.
 async function smokeDuel(origin){
-  const {C:Client}=await import('./apps/web/dist/assets/colyseus-sdk-CqYEKjoU-v319.js');
+  const {C:Client}=await import('./apps/web/dist/assets/colyseus-sdk-CqYEKjoU-v320.js');
   const client=new Client(origin.replace(/^http/,'ws'),{fetchFn:(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(90000)})});
   const deck={"mainDeck":["BT1-009","BT1-009","BT1-009","BT1-009","BT1-010","BT1-010","BT1-010","BT1-010","BT1-011","BT1-011","BT1-011","BT1-011","BT1-012","BT1-012","BT1-012","BT1-012","BT1-013","BT1-013","BT1-013","BT1-013","BT1-014","BT1-014","BT1-014","BT1-014","BT1-015","BT1-015","BT1-015","BT1-015","BT1-016","BT1-016","BT1-016","BT1-016","BT1-020","BT1-020","BT1-020","BT1-020","BT1-021","BT1-021","BT1-021","BT1-021","BT1-025","BT1-025","BT1-017","BT1-017","BT1-017","BT1-085","BT1-085","BT1-085","BT1-085","BT1-090"],"eggDeck":["BT1-001","BT1-001","BT1-001","BT1-002","BT1-002"]};
   let room,timer;
@@ -44,15 +44,19 @@ async function smokeDuel(origin){
     console.log('[V31.7] TEST DUEL : creation de salle et connexion WebSocket');
     room=await bounded(client.create('aegis_bot',{displayName:'ArenaTest',deck,deckName:'Test BT1',format:'standard',ranked:false,unlimited:false}),90000,'salle / WebSocket');
     console.log('[V31.7] TEST DUEL : WebSocket OK');
-    const response=await fetch(origin+'/bot/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({roomId:room.roomId,reconnectionToken:room.reconnectionToken}),signal:AbortSignal.timeout(120000)});
-    if(!response.ok)throw Error('Test bot/join HTTP '+response.status);
-    if((await response.json()).ok!==true)throw Error('Reponse bot/join invalide');
-    console.log('[V31.7] TEST DUEL : bot/join OK, attente du second joueur');
+    const start=Date.now();
     await new Promise((resolve,reject)=>{
-      const deadline=Date.now()+60000;
-      function poll(){try{if((room.state?.players?.length??0)>=2&&room.state.players[0]?.displayName&&room.state.players[1]?.displayName)return resolve();if(Date.now()>=deadline)return reject(Error('IA non visible dans la salle'));timer=setTimeout(poll,250)}catch(e){reject(e)}}
+      const deadline=Date.now()+60000;let sent=false;
+      function poll(){try{
+        const players=room.state?.players;
+        if(!sent&&players?.[0]?.sessionId===room.sessionId){sent=true;room.send('ready',{rollbackRevision:room.state.rollbackRevision??0,arenaSoloV32:{botDifficulty:'standard'}});console.log('[V32] TEST DUEL : ready solo direct envoye');}
+        if(sent&&players?.[0]?.displayName&&players?.[1]?.displayName&&players[1].sessionId==='bot')return resolve();
+        if(Date.now()>=deadline)return reject(Error('IA non visible apres ready solo direct (sans bot/join)'));
+        timer=setTimeout(poll,100);
+      }catch(e){reject(e)}}
       poll();
     });
+    console.log('[V32] TEST DUEL : IA arrivee sans requete bot/join en '+(Date.now()-start)+' ms');
     console.log('[V31.7] TEST DUEL : deux joueurs confirmes par le moteur');
   }finally{clearTimeout(timer);if(room)await bounded(room.leave(),3000,'fermeture de salle').catch(()=>{});}
 }

@@ -24,6 +24,7 @@ import { resolveBotProfile } from "#api/bot/profiles";
 import { BotDifficulty } from "@aegis/shared/bot/BotDifficulty";
 import { isBotDifficulty } from "@aegis/shared/bot/isBotDifficulty";
 import { isBotStyle } from "@aegis/shared/bot/isBotStyle";
+import { directSoloReady } from "./directSoloReadyV32.js";
 import { createLevelBotOptions } from "#api/bot/levels/createLevelBotOptions";
 import { defaultStyleForDeck } from "#api/bot/levels/defaultStyleForDeck";
 import { GameMode } from "@aegis/shared/manual/GameMode";
@@ -3803,6 +3804,19 @@ export class AegisRoom extends Room {
         }
         if (intent.type === "ready" && this.guestApproval?.deferReady(client.sessionId)) {
             return;
+        }
+        // V32: the first authenticated ready message can start a dedicated solo room.
+        // Reuse addBot (deck validation, persona, AI, scenarios, replay and start hooks).
+        if (intent.type === "ready" && intent.arenaSoloV32) {
+            const startedAt = performance.now();
+            try {
+                if (directSoloReady(this, client, intent, { isBotDifficulty, isBotStyle })) {
+                    console.log("[Digimon V32] duel solo direct en " + Math.round(performance.now() - startedAt) + " ms");
+                    return;
+                }
+            } catch (error) {
+                logError("[Digimon V32] direct solo; fallback HTTP disponible", error);
+            }
         }
         const decisionId = intent.type === "respondDecision"
             ? intent.decisionId

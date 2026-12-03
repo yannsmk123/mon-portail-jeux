@@ -16,6 +16,15 @@ function legalPreset(preset, format) {
     if (!cache.has(preset)) cache.set(preset, validateDecklist(preset.decklist, { format }).ok);
     return cache.get(preset);
 }
+// V32: amortize the first standard random-deck validation across lobby time.
+export async function warmStandardBotPool() {
+    const start = Date.now();
+    for (let i = 0; i < ALL_FAMOUS_DECKS.length; i += 8) {
+        for (const preset of ALL_FAMOUS_DECKS.slice(i, i + 8)) legalPreset(preset, "standard");
+        await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    console.log("[Digimon V32] cache decks standard pret en " + (Date.now() - start) + " ms");
+}
 function findRandomSetPool(requestedDeckId) {
     if (!requestedDeckId?.startsWith(RANDOM_SET_BOT_DECK_PREFIX)) {
         return [];

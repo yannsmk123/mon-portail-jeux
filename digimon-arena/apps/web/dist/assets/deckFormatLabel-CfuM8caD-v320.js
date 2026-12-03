@@ -1,0 +1,1 @@
+import{cc as c}from"./index-BjnyAQsb-v320.js";function l(r,o){const{set:t,rules:e}=c(r),a=o(e==="unlimited"?"lobby.unlimited":e==="pauper"?"deckFormat.pauper":"deckFormat.standard");return t==="all"?a:`${t} · ${a}`}export{l as d};

@@ -345,8 +345,15 @@ void startBotInference(process.env)
         return gameServer.listen(port, process.env.DIGIMON_ARENA_OFFLINE === "1" ? "127.0.0.1" : undefined);
 })
     .then(() => {
-    if (!shuttingDown)
+    if (!shuttingDown) {
         log(`[aegis/api] Colyseus listening on :${port} (rooms "${ROOM_TYPE}" + "${ROOM_TYPE_PRIVATE}")`);
+        if (process.env.DIGIMON_ARENA_FAST_MODE === "1") {
+            const warm = setTimeout(() => {
+                if (!shuttingDown) void import("./engine/botDeck.js").then(m => m.warmStandardBotPool()).catch(e => logError("[Digimon V32] cache decks", e));
+            }, 500);
+            warm.unref();
+        }
+    }
 })
     .catch(async (err) => {
     logError("[aegis/api] failed to start:", err);
